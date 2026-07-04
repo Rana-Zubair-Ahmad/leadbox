@@ -1,0 +1,94 @@
+# LeadBox
+
+**WhatsApp-first CRM for small and medium businesses.**
+
+LeadBox helps teams capture leads from WhatsApp, social media, and website forms — then assign, track, and convert them in one place.
+
+## Milestone 1: Foundation ✅
+
+This milestone establishes the architectural foundation:
+
+- **Monorepo** — Turborepo + pnpm
+- **Backend** — NestJS with health check, MongoDB, Redis, Swagger
+- **Frontend** — Next.js 15 landing page + dashboard layout shell
+- **Infrastructure** — Docker Compose for local development
+- **Shared packages** — TypeScript types shared between apps
+
+## Milestone 2: Core Database Design ✅
+
+- **24 MongoDB schemas** — Users, Organizations, Leads, Customers, Deals, and more
+- **Multi-tenancy** — `organizationId` on every tenant document
+- **Indexes** — Compound indexes scoped by organization
+- **Shared types** — Enums and entity interfaces in `@leadbox/shared`
+- **Seed data** — Demo org with pipeline, stages, and sample lead
+- **Docs** — ER diagram, collection reference, sample documents
+
+See [docs/database/overview.md](docs/database/overview.md) for the full database design.
+
+## Quick Start
+
+```bash
+cp .env.example .env
+pnpm install
+docker compose -f infra/docker/docker-compose.dev.yml up --build
+```
+
+| Service | URL |
+|---------|-----|
+| Web | http://localhost:3000 |
+| API | http://localhost:3001 |
+| Swagger | http://localhost:3001/api/docs |
+
+See [docs/deployment/local-setup.md](docs/deployment/local-setup.md) for full instructions.
+
+## Project Structure
+
+```
+leadbox/
+├── apps/
+│   ├── web/                    # Next.js frontend
+│   └── api/                    # NestJS backend
+├── packages/
+│   ├── shared/                 # Shared TypeScript types
+│   ├── eslint-config/
+│   └── tsconfig/
+├── infra/docker/               # Docker Compose & Dockerfiles
+├── docs/                       # Architecture & deployment docs
+└── .github/workflows/          # CI pipeline
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | Next.js 15, React, TypeScript, Tailwind CSS, shadcn/ui |
+| Backend | NestJS, TypeScript, Mongoose, Redis |
+| Database | MongoDB |
+| Monorepo | Turborepo, pnpm |
+| Infra | Docker, Docker Compose |
+
+## Roadmap
+
+| Milestone | Status |
+|-----------|--------|
+| M1 — Foundation & Monorepo | ✅ Complete |
+| M2 — Core Database Design | ✅ Complete |
+| M3 — Auth System | Next |
+| M4 — RBAC & Multi-Tenancy | Planned |
+| M5 — Organizations & Teams | Planned |
+| M6 — Lead Management Core | Planned |
+
+See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.
+
+## Scripts
+
+```bash
+pnpm dev          # Start all apps in development mode
+pnpm build        # Build all apps
+pnpm test         # Run all tests
+pnpm lint         # Lint all packages
+```
+
+## License
+
+Private — All rights reserved.

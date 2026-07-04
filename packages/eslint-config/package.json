@@ -1,0 +1,6 @@
+{
+  "name": "@leadbox/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "files": ["base.js", "nestjs.js", "nextjs.js"]
+}
