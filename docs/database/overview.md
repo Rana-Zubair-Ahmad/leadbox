@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 3
+## Next: Milestone 4
 
-Authentication — registration, login, JWT, refresh tokens, and email verification using the User schema defined here.
+RBAC & multi-tenancy — role-based permissions and tenant isolation guards built on the User and Role schemas defined here.

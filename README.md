@@ -25,6 +25,17 @@ This milestone establishes the architectural foundation:
 
 See [docs/database/overview.md](docs/database/overview.md) for the full database design.
 
+## Milestone 3: Auth System ✅
+
+- **Registration** — creates organization, admin role, pipeline, and trial subscription
+- **Login / logout** — JWT access tokens + httpOnly refresh cookies
+- **Token refresh** — Redis-backed rotation via `/auth/refresh`
+- **Password reset** — forgot/reset flow with Redis tokens
+- **Email verification** — token-based verify endpoint (email stub in dev)
+- **Protected routes** — `/auth/me` + dashboard AuthGuard
+
+See [docs/auth/overview.md](docs/auth/overview.md) for API reference and security notes.
+
 ## Quick Start
 
 ```bash
@@ -73,8 +84,8 @@ leadbox/
 |-----------|--------|
 | M1 — Foundation & Monorepo | ✅ Complete |
 | M2 — Core Database Design | ✅ Complete |
-| M3 — Auth System | Next |
-| M4 — RBAC & Multi-Tenancy | Planned |
+| M3 — Auth System | ✅ Complete |
+| M4 — RBAC & Multi-Tenancy | Next |
 | M5 — Organizations & Teams | Planned |
 | M6 — Lead Management Core | Planned |
 

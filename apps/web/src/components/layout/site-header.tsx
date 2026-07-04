@@ -11,8 +11,8 @@ export function SiteHeader() {
           {APP_NAME}
         </Link>
         <nav className="flex items-center gap-4">
-          <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
-            Dashboard
+          <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">
+            Sign in
           </Link>
           <Link href="/register" className="text-sm text-muted-foreground hover:text-foreground">
             Sign up

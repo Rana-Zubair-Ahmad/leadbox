@@ -1,5 +1,6 @@
 export * from "./enums";
 export * from "./types/entities";
+export * from "./types/auth";
 
 /** Service health status used by the API health endpoint and frontend status display. */
 export type ServiceStatus = "up" | "down";

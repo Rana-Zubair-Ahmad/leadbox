@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
+import * as bcrypt from "bcrypt";
 import {
   ActivityType,
   DEFAULT_PIPELINE_STAGES,
@@ -76,9 +77,12 @@ export class SeedService implements OnModuleInit {
       isSystem: true,
     });
 
+    const passwordHash = await bcrypt.hash("Password123!", 12);
+
     const user = await this.userModel.create({
       organizationId: org._id,
       email: "admin@demo-company.com",
+      passwordHash,
       firstName: "Demo",
       lastName: "Admin",
       roleId: role._id,
@@ -151,7 +155,9 @@ export class SeedService implements OnModuleInit {
       metadata: { source: LeadSource.WHATSAPP },
     });
 
-    this.logger.log(`Seeded demo org "${org.name}" with ${stages.length} stages and 1 sample lead`);
+    this.logger.log(
+      `Seeded demo org "${org.name}" — login with admin@demo-company.com / Password123!`,
+    );
   }
 
   private async seedPermissions() {

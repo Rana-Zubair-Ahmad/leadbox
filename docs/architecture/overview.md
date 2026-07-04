@@ -109,6 +109,16 @@ Every query must include `{ organizationId: req.user.organizationId }`. Guards a
 
 See [docs/database/overview.md](../database/overview.md) for full schema reference.
 
-## Next: Milestone 3
+## Milestone 3 Deliverables
 
-Authentication — JWT, refresh tokens, registration, and login using the User schema.
+- JWT access tokens + Redis-backed refresh tokens (httpOnly cookie rotation)
+- Registration (creates org, admin role, pipeline, trial subscription)
+- Login, logout, `/auth/me`, forgot/reset password, email verification stubs
+- Frontend login/register forms, Zustand auth store, dashboard AuthGuard
+- Auth tests and documentation
+
+See [docs/auth/overview.md](../auth/overview.md) for full auth reference.
+
+## Next: Milestone 4
+
+RBAC & multi-tenancy — role-based permissions, organization context middleware, and tenant isolation guards.

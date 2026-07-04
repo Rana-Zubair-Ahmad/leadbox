@@ -4,6 +4,8 @@ import { LoggerModule } from "nestjs-pino";
 import { DatabaseModule } from "./database/database.module";
 import { SeedModule } from "./database/seed/seed.module";
 import { HealthModule } from "./modules/health/health.module";
+import { AuthModule } from "./modules/auth/auth.module";
+import jwtConfig from "./config/jwt.config";
 
 /**
  * Root application module.
@@ -14,6 +16,7 @@ import { HealthModule } from "./modules/health/health.module";
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env.local", ".env"],
+      load: [jwtConfig],
     }),
     LoggerModule.forRoot({
       pinoHttp: {
@@ -27,6 +30,7 @@ import { HealthModule } from "./modules/health/health.module";
     DatabaseModule,
     SeedModule,
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
