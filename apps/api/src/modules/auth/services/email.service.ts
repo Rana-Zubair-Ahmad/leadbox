@@ -12,4 +12,15 @@ export class EmailService {
   sendVerificationEmail(email: string, verifyUrl: string): void {
     this.logger.log(`[DEV EMAIL] Verify email for ${email}: ${verifyUrl}`);
   }
+
+  sendInvitationEmail(
+    email: string,
+    inviteUrl: string,
+    organizationName: string,
+    inviterName: string,
+  ): void {
+    this.logger.log(
+      `[DEV EMAIL] Invitation for ${email} to join ${organizationName} from ${inviterName}: ${inviteUrl}`,
+    );
+  }
 }

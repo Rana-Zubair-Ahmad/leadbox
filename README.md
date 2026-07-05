@@ -47,6 +47,17 @@ See [docs/auth/overview.md](docs/auth/overview.md) for API reference and securit
 
 See [docs/rbac/overview.md](docs/rbac/overview.md) for guards, tenant isolation, and API reference.
 
+## Milestone 5: Organizations & Teams ✅
+
+- **Organization profile** — GET/PATCH `/organizations/me`
+- **Settings** — notifications, business hours, branding
+- **Teams** — CRUD + member management with `TeamMember` sync
+- **Users** — list, update, deactivate, invite with seat limits
+- **Invitations** — Redis tokens + `/auth/accept-invite` + `/accept-invite` page
+- **Settings UI** — tabbed hub (Organization, Teams, Users, Roles)
+
+See [docs/organizations/overview.md](docs/organizations/overview.md) for API reference.
+
 ## Quick Start
 
 ```bash
@@ -97,8 +108,8 @@ leadbox/
 | M2 — Core Database Design | ✅ Complete |
 | M3 — Auth System | ✅ Complete |
 | M4 — RBAC & Multi-Tenancy | ✅ Complete |
-| M5 — Organizations & Teams | Next |
-| M6 — Lead Management Core | Planned |
+| M5 — Organizations & Teams | ✅ Complete |
+| M6 — Lead Management Core | Next |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.
 

@@ -121,6 +121,6 @@ See [docs/auth/overview.md](../auth/overview.md) for full auth reference.
 
 See [docs/rbac/overview.md](../rbac/overview.md) for full RBAC reference.
 
-## Next: Milestone 5
+## Next: Milestone 6
 
-Organizations & Teams — team management, user invitations, and org settings UI.
+Lead Management Core — lead CRUD, pipeline board, assignment, and activity tracking.

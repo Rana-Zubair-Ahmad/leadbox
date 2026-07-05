@@ -23,6 +23,8 @@ import { Stage } from "../schemas/stage.schema";
 import { Lead } from "../schemas/lead.schema";
 import { Settings } from "../schemas/settings.schema";
 import { Subscription } from "../schemas/subscription.schema";
+import { Team } from "../schemas/team.schema";
+import { TeamMember } from "../schemas/team-member.schema";
 import { Activity } from "../schemas/activity.schema";
 
 /**
@@ -43,6 +45,8 @@ export class SeedService implements OnModuleInit {
     @InjectModel(Lead.name) private readonly leadModel: Model<Lead>,
     @InjectModel(Settings.name) private readonly settingsModel: Model<Settings>,
     @InjectModel(Subscription.name) private readonly subscriptionModel: Model<Subscription>,
+    @InjectModel(Team.name) private readonly teamModel: Model<Team>,
+    @InjectModel(TeamMember.name) private readonly teamMemberModel: Model<TeamMember>,
     @InjectModel(Activity.name) private readonly activityModel: Model<Activity>,
   ) {}
 
@@ -58,7 +62,8 @@ export class SeedService implements OnModuleInit {
 
     const existing = await this.orgModel.findOne({ slug: "demo-company" });
     if (existing) {
-      this.logger.log("Demo organization already exists — skipping org seed");
+      await this.ensureDemoCredentials(existing._id);
+      this.logger.log("Demo organization already exists — ensured demo login credentials");
       return;
     }
 
@@ -173,8 +178,73 @@ export class SeedService implements OnModuleInit {
       metadata: { source: LeadSource.WHATSAPP },
     });
 
+    const salesTeam = await this.teamModel.create({
+      organizationId: org._id,
+      name: "Sales",
+      description: "Default sales team",
+      leaderId: user._id,
+    });
+
+    await this.teamMemberModel.create({
+      organizationId: org._id,
+      teamId: salesTeam._id,
+      userId: user._id,
+    });
+
+    await this.userModel.updateOne(
+      { _id: user._id },
+      { $addToSet: { teamIds: salesTeam._id } },
+    );
+
     this.logger.log(
       `Seeded demo org "${org.name}" — login with admin@demo-company.com / Password123!`,
+    );
+  }
+
+  private async ensureDemoCredentials(organizationId: unknown) {
+    for (const template of DEFAULT_ORG_ROLES) {
+      await this.roleModel.findOneAndUpdate(
+        { organizationId, slug: template.slug },
+        {
+          $setOnInsert: {
+            organizationId,
+            name: template.name,
+            slug: template.slug,
+            description: template.description,
+            permissionKeys: [...template.permissionKeys],
+            isSystem: template.isSystem,
+          },
+        },
+        { upsert: true },
+      );
+    }
+
+    const role = await this.roleModel.findOne({
+      organizationId,
+      slug: SYSTEM_ROLE_SLUGS.ADMIN,
+    });
+    if (!role) {
+      throw new Error("Failed to ensure admin role");
+    }
+
+    const passwordHash = await bcrypt.hash("Password123!", 12);
+    await this.userModel.findOneAndUpdate(
+      { organizationId, email: "admin@demo-company.com" },
+      {
+        $set: {
+          passwordHash,
+          firstName: "Demo",
+          lastName: "Admin",
+          roleId: role._id,
+          status: UserStatus.ACTIVE,
+          emailVerifiedAt: new Date(),
+        },
+        $setOnInsert: {
+          organizationId,
+          email: "admin@demo-company.com",
+        },
+      },
+      { upsert: true },
     );
   }
 

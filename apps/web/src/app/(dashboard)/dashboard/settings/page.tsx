@@ -1,16 +1,6 @@
-import { RolesPanel } from "@/components/settings/roles-panel";
+import { SettingsTabs } from "@/components/settings/settings-tabs";
 
-/** Settings hub — roles & permissions panel added in Milestone 4. */
+/** Organization settings hub — Milestone 5. */
 export default function SettingsPage() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Settings</h2>
-        <p className="mt-2 text-muted-foreground">
-          Manage organization access. Full team settings arrive in Milestone 5.
-        </p>
-      </div>
-      <RolesPanel />
-    </div>
-  );
+  return <SettingsTabs />;
 }

@@ -1,13 +1,20 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
+import { resolve } from "node:path";
 import { CommonModule } from "./common/common.module";
 import { DatabaseModule } from "./database/database.module";
 import { SeedModule } from "./database/seed/seed.module";
 import { HealthModule } from "./modules/health/health.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { RbacModule } from "./modules/rbac/rbac.module";
+import { OrganizationsModule } from "./modules/organizations/organizations.module";
+import { TeamsModule } from "./modules/teams/teams.module";
+import { UsersModule } from "./modules/users/users.module";
 import jwtConfig from "./config/jwt.config";
+
+/** Monorepo root — .env lives next to package.json; API cwd is always apps/api. */
+const monorepoRoot = resolve(process.cwd(), "../..");
 
 /**
  * Root application module.
@@ -17,7 +24,10 @@ import jwtConfig from "./config/jwt.config";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: [".env.local", ".env"],
+      envFilePath: [
+        resolve(monorepoRoot, ".env.local"),
+        resolve(monorepoRoot, ".env"),
+      ],
       load: [jwtConfig],
     }),
     LoggerModule.forRoot({
@@ -35,6 +45,9 @@ import jwtConfig from "./config/jwt.config";
     HealthModule,
     RbacModule,
     AuthModule,
+    OrganizationsModule,
+    TeamsModule,
+    UsersModule,
   ],
 })
 export class AppModule {}

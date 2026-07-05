@@ -21,6 +21,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   VerifyEmailDto,
+  AcceptInviteDto,
 } from "./dto/auth.dto";
 import { AuthResponseDto, AuthUserDto, MessageResponseDto } from "./dto/auth-response.dto";
 import { TokenService } from "./services/token.service";
@@ -115,6 +116,14 @@ export class AuthController {
   @ApiResponse({ status: 200, type: MessageResponseDto })
   verifyEmail(@Body() dto: VerifyEmailDto): Promise<MessageResponseDto> {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Post("accept-invite")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Accept an invitation and set password" })
+  @ApiResponse({ status: 200, type: MessageResponseDto })
+  acceptInvite(@Body() dto: AcceptInviteDto): Promise<MessageResponseDto> {
+    return this.authService.acceptInvite(dto);
   }
 
   private setRefreshCookie(res: Response, token: string) {

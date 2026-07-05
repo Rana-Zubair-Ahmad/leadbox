@@ -71,13 +71,16 @@ pnpm build --filter=@leadbox/shared
 pnpm dev
 ```
 
-Update `.env` for local connections:
+When running apps locally, `pnpm dev` uses cwd `apps/api` — the API loads `.env` from the monorepo root automatically. For local connections use:
 
 ```env
 MONGODB_URI=mongodb://localhost:27017/leadbox
 REDIS_URL=redis://localhost:6379
 NEXT_PUBLIC_API_URL=http://localhost:3001
+SEED_DATABASE=true
 ```
+
+`SEED_DATABASE=true` creates the demo login (`admin@demo-company.com` / `Password123!`). Restart the API after changing this value.
 
 ---
 

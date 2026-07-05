@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  BadRequestException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -27,6 +28,7 @@ import {
   RegisterDto,
   ResetPasswordDto,
   VerifyEmailDto,
+  AcceptInviteDto,
 } from "./dto/auth.dto";
 import { PasswordService } from "./services/password.service";
 import { TokenService } from "./services/token.service";
@@ -279,6 +281,30 @@ export class AuthService {
     await this.tokenService.revokeEmailVerificationToken(dto.token);
 
     return { message: "Email verified successfully" };
+  }
+
+  async acceptInvite(dto: AcceptInviteDto): Promise<{ message: string }> {
+    const session = await this.tokenService.validateInvitationToken(dto.token);
+    if (!session) {
+      throw new UnauthorizedException("Invalid or expired invitation token");
+    }
+
+    const user = await this.userModel.findById(session.userId).select("+passwordHash");
+    if (!user || user.organizationId.toString() !== session.organizationId) {
+      throw new NotFoundException("User not found");
+    }
+
+    if (user.status !== UserStatus.INVITED) {
+      throw new BadRequestException("This invitation has already been accepted");
+    }
+
+    user.passwordHash = await this.passwordService.hash(dto.password);
+    user.status = UserStatus.ACTIVE;
+    user.emailVerifiedAt = new Date();
+    await user.save();
+    await this.tokenService.revokeInvitationToken(dto.token);
+
+    return { message: "Account activated successfully. You can now sign in." };
   }
 
   private async buildAuthResponse(

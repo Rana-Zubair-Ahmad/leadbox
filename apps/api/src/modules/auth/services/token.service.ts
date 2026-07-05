@@ -17,6 +17,10 @@ interface TokenSession {
   email: string;
 }
 
+interface InvitationSession extends TokenSession {
+  organizationId: string;
+}
+
 /** Manages JWT access tokens and Redis-backed refresh/reset/verify tokens. */
 @Injectable()
 export class TokenService {
@@ -79,6 +83,30 @@ export class TokenService {
 
   async revokeEmailVerificationToken(token: string): Promise<void> {
     await this.redis.del(`verify:${token}`);
+  }
+
+  async createInvitationToken(
+    userId: string,
+    organizationId: string,
+    email: string,
+  ): Promise<string> {
+    const token = randomBytes(32).toString("hex");
+    await this.redis.set(
+      `invite:${token}`,
+      JSON.stringify({ userId, organizationId, email }),
+      "EX",
+      604800,
+    );
+    return token;
+  }
+
+  async validateInvitationToken(token: string): Promise<InvitationSession | null> {
+    const data = await this.redis.get(`invite:${token}`);
+    return data ? (JSON.parse(data) as InvitationSession) : null;
+  }
+
+  async revokeInvitationToken(token: string): Promise<void> {
+    await this.redis.del(`invite:${token}`);
   }
 
   getRefreshCookieName(): string {

@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 5
+## Next: Milestone 6
 
-Organizations & Teams — team management, user invitations, and organization settings built on the RBAC layer defined in M4.
+Lead Management Core — lead CRUD, pipeline board, and assignment built on the org/team layer defined in M5.

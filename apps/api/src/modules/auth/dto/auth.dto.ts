@@ -70,3 +70,16 @@ export class VerifyEmailDto {
   @IsString()
   token!: string;
 }
+
+export class AcceptInviteDto {
+  @ApiProperty()
+  @IsString()
+  token!: string;
+
+  @ApiProperty({ example: "Password123!" })
+  @IsString()
+  @Matches(PASSWORD_RULE, {
+    message: "Password must be at least 8 characters with uppercase, lowercase, and a number",
+  })
+  password!: string;
+}
