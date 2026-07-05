@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import jwtConfig from "../../config/jwt.config";
+import { RbacModule } from "../rbac/rbac.module";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { EmailService } from "./services/email.service";
@@ -12,6 +13,7 @@ import { JwtStrategy } from "./strategies/jwt.strategy";
 
 @Module({
   imports: [
+    RbacModule,
     ConfigModule.forFeature(jwtConfig),
     PassportModule.register({ defaultStrategy: "jwt" }),
     JwtModule.registerAsync({

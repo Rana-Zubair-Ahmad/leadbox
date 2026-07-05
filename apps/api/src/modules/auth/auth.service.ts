@@ -13,11 +13,9 @@ import {
   JwtPayload,
   LeadSource,
   SubscriptionStatus,
-  SYSTEM_PERMISSIONS,
   UserStatus,
 } from "@leadbox/shared";
 import { Organization, OrganizationDocument } from "../../database/schemas/organization.schema";
-import { Role } from "../../database/schemas/role.schema";
 import { User, UserDocument } from "../../database/schemas/user.schema";
 import { Pipeline } from "../../database/schemas/pipeline.schema";
 import { Stage } from "../../database/schemas/stage.schema";
@@ -33,6 +31,8 @@ import {
 import { PasswordService } from "./services/password.service";
 import { TokenService } from "./services/token.service";
 import { EmailService } from "./services/email.service";
+import { RolesService } from "../rbac/services/roles.service";
+import { PermissionsService } from "../rbac/services/permissions.service";
 
 /** Slugify organization names for unique URL-safe identifiers. */
 function slugify(value: string): string {
@@ -48,7 +48,6 @@ function slugify(value: string): string {
 export class AuthService {
   constructor(
     @InjectModel(Organization.name) private readonly orgModel: Model<Organization>,
-    @InjectModel(Role.name) private readonly roleModel: Model<Role>,
     @InjectModel(User.name) private readonly userModel: Model<User>,
     @InjectModel(Pipeline.name) private readonly pipelineModel: Model<Pipeline>,
     @InjectModel(Stage.name) private readonly stageModel: Model<Stage>,
@@ -57,6 +56,8 @@ export class AuthService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly emailService: EmailService,
+    private readonly rolesService: RolesService,
+    private readonly permissionsService: PermissionsService,
   ) {}
 
   async register(dto: RegisterDto): Promise<{ response: AuthResponse; refreshToken: string }> {
@@ -76,14 +77,7 @@ export class AuthService {
       locale: "en",
     });
 
-    const role = await this.roleModel.create({
-      organizationId: org._id,
-      name: "Admin",
-      slug: "admin",
-      description: "Full access to all features",
-      permissionKeys: [...SYSTEM_PERMISSIONS],
-      isSystem: true,
-    });
+    const role = await this.rolesService.seedDefaultRoles(org._id.toString());
 
     const pipeline = await this.pipelineModel.create({
       organizationId: org._id,
@@ -226,7 +220,12 @@ export class AuthService {
     const org = await this.orgModel.findById(user.organizationId);
     if (!org) throw new NotFoundException("Organization not found");
 
-    return toAuthUser(user, org);
+    const role = await this.permissionsService.resolveRole(
+      user.roleId.toString(),
+      user.organizationId.toString(),
+    );
+
+    return toAuthUser(user, org, role);
   }
 
   async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
@@ -297,9 +296,14 @@ export class AuthService {
     const tokens = this.tokenService.createAccessToken(payload);
     const refreshToken = await this.tokenService.createRefreshToken(session);
 
+    const role = await this.permissionsService.resolveRole(
+      user.roleId.toString(),
+      org._id.toString(),
+    );
+
     return {
       response: {
-        user: toAuthUser(user, org),
+        user: toAuthUser(user, org, role),
         tokens,
       },
       refreshToken,
@@ -319,7 +323,11 @@ export class AuthService {
   }
 }
 
-function toAuthUser(user: UserDocument, org: OrganizationDocument): AuthUser {
+function toAuthUser(
+  user: UserDocument,
+  org: OrganizationDocument,
+  role: { slug: string; name: string; permissionKeys: AuthUser["permissions"] },
+): AuthUser {
   return {
     id: user._id.toString(),
     email: user.email,
@@ -329,6 +337,9 @@ function toAuthUser(user: UserDocument, org: OrganizationDocument): AuthUser {
     organizationName: org.name,
     organizationSlug: org.slug,
     roleId: user.roleId.toString(),
+    roleSlug: role.slug,
+    roleName: role.name,
+    permissions: role.permissionKeys,
     status: user.status,
     emailVerified: Boolean(user.emailVerifiedAt),
   };

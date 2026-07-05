@@ -10,6 +10,9 @@ export class AuthUserDto implements AuthUser {
   @ApiProperty() organizationName!: string;
   @ApiProperty() organizationSlug!: string;
   @ApiProperty() roleId!: string;
+  @ApiProperty() roleSlug!: string;
+  @ApiProperty() roleName!: string;
+  @ApiProperty({ type: [String] }) permissions!: AuthUser["permissions"];
   @ApiProperty() status!: AuthUser["status"];
   @ApiProperty() emailVerified!: boolean;
 }

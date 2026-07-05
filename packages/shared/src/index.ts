@@ -1,6 +1,9 @@
 export * from "./enums";
 export * from "./types/entities";
 export * from "./types/auth";
+export * from "./types/rbac";
+export * from "./permissions";
+export * from "./roles";
 
 /** Service health status used by the API health endpoint and frontend status display. */
 export type ServiceStatus = "up" | "down";
@@ -18,31 +21,6 @@ export interface HealthResponse {
 export const APP_NAME = "LeadBox";
 export const APP_TAGLINE = "WhatsApp-first CRM for growing businesses";
 export const API_VERSION = "v1";
-
-/** Default permission keys seeded on first organization setup (M4). */
-export const SYSTEM_PERMISSIONS = [
-  "leads:read",
-  "leads:write",
-  "leads:delete",
-  "leads:assign",
-  "customers:read",
-  "customers:write",
-  "deals:read",
-  "deals:write",
-  "teams:read",
-  "teams:write",
-  "settings:read",
-  "settings:write",
-  "billing:read",
-  "billing:write",
-  "integrations:read",
-  "integrations:write",
-  "reports:read",
-  "users:read",
-  "users:write",
-  "roles:read",
-  "roles:write",
-] as const;
 
 /** Default pipeline stages seeded for new organizations. */
 export const DEFAULT_PIPELINE_STAGES = [

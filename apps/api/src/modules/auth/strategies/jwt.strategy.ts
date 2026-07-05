@@ -1,13 +1,17 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import { ConfigService } from "@nestjs/config";
 import { ExtractJwt, Strategy } from "passport-jwt";
-import { JwtPayload } from "@leadbox/shared";
+import { JwtPayload, RequestUser } from "@leadbox/shared";
+import { PermissionsService } from "../../rbac/services/permissions.service";
 
-/** Validates JWT access tokens from the Authorization header. */
+/** Validates JWT access tokens and enriches the payload with role permissions. */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(config: ConfigService) {
+  constructor(
+    config: ConfigService,
+    private readonly permissionsService: PermissionsService,
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -15,7 +19,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload): JwtPayload {
-    return payload;
+  async validate(payload: JwtPayload): Promise<RequestUser> {
+    try {
+      return await this.permissionsService.enrichRequestUser(payload);
+    } catch {
+      throw new UnauthorizedException("Invalid or expired access token");
+    }
   }
 }

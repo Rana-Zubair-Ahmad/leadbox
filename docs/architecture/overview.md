@@ -119,6 +119,8 @@ See [docs/database/overview.md](../database/overview.md) for full schema referen
 
 See [docs/auth/overview.md](../auth/overview.md) for full auth reference.
 
-## Next: Milestone 4
+See [docs/rbac/overview.md](../rbac/overview.md) for full RBAC reference.
 
-RBAC & multi-tenancy — role-based permissions, organization context middleware, and tenant isolation guards.
+## Next: Milestone 5
+
+Organizations & Teams — team management, user invitations, and org settings UI.

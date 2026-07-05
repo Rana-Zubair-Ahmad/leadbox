@@ -13,7 +13,7 @@ import { ConfigService } from "@nestjs/config";
 import { Request, Response } from "express";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
-import { JwtPayload } from "@leadbox/shared";
+import { JwtPayload, RequestUser } from "@leadbox/shared";
 import { AuthService } from "./auth.service";
 import {
   ForgotPasswordDto,
@@ -89,7 +89,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: "Get current authenticated user" })
   @ApiResponse({ status: 200, type: AuthUserDto })
-  me(@CurrentUser() user: JwtPayload): Promise<AuthUserDto> {
+  me(@CurrentUser() user: RequestUser): Promise<AuthUserDto> {
     return this.authService.getProfile(user.sub);
   }
 

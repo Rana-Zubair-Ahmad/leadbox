@@ -36,6 +36,17 @@ See [docs/database/overview.md](docs/database/overview.md) for the full database
 
 See [docs/auth/overview.md](docs/auth/overview.md) for API reference and security notes.
 
+## Milestone 4: RBAC & Multi-Tenancy ✅
+
+- **Permission guards** — `@RequirePermissions()` + `PermissionsGuard`
+- **Tenant context** — AsyncLocalStorage interceptor + `TenantScopedRepository`
+- **Default roles** — Admin, Manager, Member seeded on org registration
+- **Roles API** — CRUD for custom org roles (`/roles`, `/permissions`)
+- **Auth enrichment** — JWT strategy resolves permissions; `/auth/me` includes role + permissions
+- **Frontend** — `usePermissions()` hook, `<CanAccess>`, settings roles panel
+
+See [docs/rbac/overview.md](docs/rbac/overview.md) for guards, tenant isolation, and API reference.
+
 ## Quick Start
 
 ```bash
@@ -85,8 +96,8 @@ leadbox/
 | M1 — Foundation & Monorepo | ✅ Complete |
 | M2 — Core Database Design | ✅ Complete |
 | M3 — Auth System | ✅ Complete |
-| M4 — RBAC & Multi-Tenancy | Next |
-| M5 — Organizations & Teams | Planned |
+| M4 — RBAC & Multi-Tenancy | ✅ Complete |
+| M5 — Organizations & Teams | Next |
 | M6 — Lead Management Core | Planned |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.

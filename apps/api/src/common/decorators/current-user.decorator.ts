@@ -1,10 +1,10 @@
 import { createParamDecorator, ExecutionContext } from "@nestjs/common";
-import { JwtPayload } from "@leadbox/shared";
+import { RequestUser } from "@leadbox/shared";
 
-/** Extract the authenticated JWT payload from the request. */
+/** Extract the authenticated request user (JWT + resolved permissions) from the request. */
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): JwtPayload => {
-    const request = ctx.switchToHttp().getRequest<{ user: JwtPayload }>();
+  (_data: unknown, ctx: ExecutionContext): RequestUser => {
+    const request = ctx.switchToHttp().getRequest<{ user: RequestUser }>();
     return request.user;
   },
 );

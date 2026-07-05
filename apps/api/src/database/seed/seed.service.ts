@@ -4,12 +4,14 @@ import { Model } from "mongoose";
 import * as bcrypt from "bcrypt";
 import {
   ActivityType,
+  DEFAULT_ORG_ROLES,
   DEFAULT_PIPELINE_STAGES,
   LeadSource,
   LeadStatus,
   Priority,
   SubscriptionStatus,
   SYSTEM_PERMISSIONS,
+  SYSTEM_ROLE_SLUGS,
   UserStatus,
 } from "@leadbox/shared";
 import { Organization } from "../schemas/organization.schema";
@@ -68,14 +70,30 @@ export class SeedService implements OnModuleInit {
       locale: "en",
     });
 
-    const role = await this.roleModel.create({
+    for (const template of DEFAULT_ORG_ROLES) {
+      await this.roleModel.findOneAndUpdate(
+        { organizationId: org._id, slug: template.slug },
+        {
+          $setOnInsert: {
+            organizationId: org._id,
+            name: template.name,
+            slug: template.slug,
+            description: template.description,
+            permissionKeys: [...template.permissionKeys],
+            isSystem: template.isSystem,
+          },
+        },
+        { upsert: true },
+      );
+    }
+
+    const role = await this.roleModel.findOne({
       organizationId: org._id,
-      name: "Admin",
-      slug: "admin",
-      description: "Full access to all features",
-      permissionKeys: [...SYSTEM_PERMISSIONS],
-      isSystem: true,
+      slug: SYSTEM_ROLE_SLUGS.ADMIN,
     });
+    if (!role) {
+      throw new Error("Failed to seed admin role");
+    }
 
     const passwordHash = await bcrypt.hash("Password123!", 12);
 

@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 4
+## Next: Milestone 5
 
-RBAC & multi-tenancy — role-based permissions and tenant isolation guards built on the User and Role schemas defined here.
+Organizations & Teams — team management, user invitations, and organization settings built on the RBAC layer defined in M4.

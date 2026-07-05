@@ -1,4 +1,5 @@
 import type { UserStatus } from "../enums";
+import type { PermissionKey } from "../permissions";
 
 /** Authenticated user returned by login, register, and /auth/me. */
 export interface AuthUser {
@@ -10,6 +11,9 @@ export interface AuthUser {
   organizationName: string;
   organizationSlug: string;
   roleId: string;
+  roleSlug: string;
+  roleName: string;
+  permissions: PermissionKey[];
   status: UserStatus;
   emailVerified: boolean;
 }

@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
+import { CommonModule } from "./common/common.module";
 import { DatabaseModule } from "./database/database.module";
 import { SeedModule } from "./database/seed/seed.module";
 import { HealthModule } from "./modules/health/health.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { RbacModule } from "./modules/rbac/rbac.module";
 import jwtConfig from "./config/jwt.config";
 
 /**
@@ -27,9 +29,11 @@ import jwtConfig from "./config/jwt.config";
             : undefined,
       },
     }),
+    CommonModule,
     DatabaseModule,
     SeedModule,
     HealthModule,
+    RbacModule,
     AuthModule,
   ],
 })
