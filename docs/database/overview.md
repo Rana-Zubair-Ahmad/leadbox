@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 6
+## Next: Milestone 8
 
-Lead Management Core — lead CRUD, pipeline board, and assignment built on the org/team layer defined in M5.
+Customer management — lead conversion and customer records.

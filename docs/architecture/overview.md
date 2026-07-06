@@ -121,6 +121,17 @@ See [docs/auth/overview.md](../auth/overview.md) for full auth reference.
 
 See [docs/rbac/overview.md](../rbac/overview.md) for full RBAC reference.
 
-## Next: Milestone 6
+## Milestone 7 Deliverables
 
-Lead Management Core — lead CRUD, pipeline board, assignment, and activity tracking.
+- WhatsApp Business API connection per organization (`/integrations/whatsapp`)
+- Meta webhook for inbound messages and delivery status
+- Auto lead capture from unknown WhatsApp contacts
+- Conversation inbox and outbound messaging API
+- Dashboard WhatsApp page with connect panel and chat UI
+- Dev simulation endpoint and stub API client
+
+See [docs/whatsapp/overview.md](../whatsapp/overview.md) for full WhatsApp reference.
+
+## Next: Milestone 8
+
+Customer management — convert leads to customers and manage contact records.

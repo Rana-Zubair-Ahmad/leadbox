@@ -11,6 +11,10 @@ import { RbacModule } from "./modules/rbac/rbac.module";
 import { OrganizationsModule } from "./modules/organizations/organizations.module";
 import { TeamsModule } from "./modules/teams/teams.module";
 import { UsersModule } from "./modules/users/users.module";
+import { LeadsModule } from "./modules/leads/leads.module";
+import { PipelinesModule } from "./modules/pipelines/pipelines.module";
+import { IntegrationsModule } from "./modules/integrations/integrations.module";
+import { WhatsAppModule } from "./modules/whatsapp/whatsapp.module";
 import jwtConfig from "./config/jwt.config";
 
 /** Monorepo root — .env lives next to package.json; API cwd is always apps/api. */
@@ -48,6 +52,10 @@ const monorepoRoot = resolve(process.cwd(), "../..");
     OrganizationsModule,
     TeamsModule,
     UsersModule,
+    LeadsModule,
+    PipelinesModule,
+    IntegrationsModule,
+    WhatsAppModule,
   ],
 })
 export class AppModule {}

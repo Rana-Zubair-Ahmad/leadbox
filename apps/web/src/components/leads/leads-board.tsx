@@ -1,0 +1,116 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { LeadSummary, PipelineBoard } from "@leadbox/shared";
+import { CanAccess } from "@/components/auth/can-access";
+import { Button } from "@/components/ui/button";
+import { LeadCard } from "@/components/leads/lead-card";
+import { CreateLeadDialog } from "@/components/leads/create-lead-dialog";
+import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
+import { useAuthStore } from "@/stores/auth-store";
+
+/** Kanban pipeline board for leads. */
+export function LeadsBoard() {
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const [board, setBoard] = useState<PipelineBoard | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [draggingLead, setDraggingLead] = useState<LeadSummary | null>(null);
+
+  const loadBoard = useCallback(async () => {
+    if (!accessToken) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const pipelines = await listPipelines(accessToken);
+      const pipeline = pipelines.find((p) => p.isDefault) ?? pipelines[0];
+      if (!pipeline) {
+        setBoard(null);
+        return;
+      }
+      const data = await getPipelineBoard(accessToken, pipeline.id);
+      setBoard(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load board");
+    } finally {
+      setLoading(false);
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    loadBoard();
+  }, [loadBoard]);
+
+  const handleDrop = async (stageId: string) => {
+    if (!accessToken || !draggingLead || draggingLead.stageId === stageId) {
+      setDraggingLead(null);
+      return;
+    }
+    try {
+      await moveLeadStage(accessToken, draggingLead.id, stageId);
+      await loadBoard();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to move lead");
+    }
+    setDraggingLead(null);
+  };
+
+  if (loading) {
+    return <p className="text-sm text-muted-foreground">Loading pipeline…</p>;
+  }
+
+  if (error) {
+    return <p className="text-sm text-destructive">{error}</p>;
+  }
+
+  if (!board) {
+    return <p className="text-sm text-muted-foreground">No pipeline found.</p>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">{board.pipeline.name}</h3>
+        <CanAccess permission="leads:write">
+          <Button onClick={() => setShowCreate(true)}>New lead</Button>
+        </CanAccess>
+      </div>
+
+      <div className="flex gap-4 overflow-x-auto pb-4">
+        {board.stages.map((stage) => (
+          <div
+            key={stage.id}
+            className="min-w-[280px] flex-shrink-0 rounded-lg border border-border bg-muted/30"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => handleDrop(stage.id)}
+          >
+            <div
+              className="flex items-center justify-between border-b border-border px-3 py-2"
+              style={{ borderTopColor: stage.color, borderTopWidth: 3 }}
+            >
+              <span className="text-sm font-medium">{stage.name}</span>
+              <span className="text-xs text-muted-foreground">{stage.leads.length}</span>
+            </div>
+            <div className="space-y-2 p-2">
+              {stage.leads.map((lead) => (
+                <div
+                  key={lead.id}
+                  draggable
+                  onDragStart={() => setDraggingLead(lead)}
+                  onDragEnd={() => setDraggingLead(null)}
+                >
+                  <LeadCard lead={lead} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showCreate && (
+        <CreateLeadDialog onCreated={loadBoard} onClose={() => setShowCreate(false)} />
+      )}
+    </div>
+  );
+}

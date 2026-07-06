@@ -3,6 +3,8 @@ export * from "./types/entities";
 export * from "./types/auth";
 export * from "./types/rbac";
 export * from "./types/org-management";
+export * from "./types/lead-management";
+export * from "./types/whatsapp";
 export * from "./permissions";
 export * from "./roles";
 

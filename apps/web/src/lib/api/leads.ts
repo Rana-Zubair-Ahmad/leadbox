@@ -1,0 +1,105 @@
+import type {
+  ActivitySummary,
+  LeadListResponse,
+  LeadMetrics,
+  LeadSummary,
+  NoteSummary,
+  PipelineBoard,
+  PipelineSummary,
+} from "@leadbox/shared";
+import { apiFetch } from "./client";
+
+export function getLeadMetrics(accessToken: string): Promise<LeadMetrics> {
+  return apiFetch<LeadMetrics>("/leads/metrics", accessToken);
+}
+
+export function listLeads(
+  accessToken: string,
+  params?: Record<string, string | number>,
+): Promise<LeadListResponse> {
+  const query = params
+    ? `?${new URLSearchParams(params as Record<string, string>).toString()}`
+    : "";
+  return apiFetch<LeadListResponse>(`/leads${query}`, accessToken);
+}
+
+export function getLead(accessToken: string, id: string): Promise<LeadSummary> {
+  return apiFetch<LeadSummary>(`/leads/${id}`, accessToken);
+}
+
+export function createLead(
+  accessToken: string,
+  data: Partial<LeadSummary> & { firstName: string },
+): Promise<LeadSummary> {
+  return apiFetch<LeadSummary>("/leads", accessToken, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateLead(
+  accessToken: string,
+  id: string,
+  data: Partial<LeadSummary>,
+): Promise<LeadSummary> {
+  return apiFetch<LeadSummary>(`/leads/${id}`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteLead(accessToken: string, id: string): Promise<void> {
+  return apiFetch<void>(`/leads/${id}`, accessToken, { method: "DELETE" });
+}
+
+export function assignLead(
+  accessToken: string,
+  id: string,
+  data: { assignedTo?: string; teamId?: string },
+): Promise<LeadSummary> {
+  return apiFetch<LeadSummary>(`/leads/${id}/assign`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function moveLeadStage(
+  accessToken: string,
+  id: string,
+  stageId: string,
+): Promise<LeadSummary> {
+  return apiFetch<LeadSummary>(`/leads/${id}/stage`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify({ stageId }),
+  });
+}
+
+export function listLeadActivities(
+  accessToken: string,
+  leadId: string,
+): Promise<ActivitySummary[]> {
+  return apiFetch<ActivitySummary[]>(`/leads/${leadId}/activities`, accessToken);
+}
+
+export function listLeadNotes(accessToken: string, leadId: string): Promise<NoteSummary[]> {
+  return apiFetch<NoteSummary[]>(`/leads/${leadId}/notes`, accessToken);
+}
+
+export function createLeadNote(
+  accessToken: string,
+  leadId: string,
+  content: string,
+): Promise<NoteSummary> {
+  return apiFetch<NoteSummary>(`/leads/${leadId}/notes`, accessToken, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
+}
+
+export function listPipelines(accessToken: string): Promise<PipelineSummary[]> {
+  return apiFetch<PipelineSummary[]>("/pipelines", accessToken);
+}
+
+export function getPipelineBoard(accessToken: string, pipelineId: string): Promise<PipelineBoard> {
+  return apiFetch<PipelineBoard>(`/pipelines/${pipelineId}/board`, accessToken);
+}

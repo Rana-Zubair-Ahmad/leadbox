@@ -1,9 +1,16 @@
-/** Placeholder — WhatsApp integration in Milestone 11. */
+import { MessagesInbox } from "@/components/whatsapp/messages-inbox";
+
+/** WhatsApp messages inbox — Milestone 7. */
 export default function MessagesPage() {
   return (
-    <div>
-      <h2 className="text-2xl font-bold">WhatsApp</h2>
-      <p className="mt-2 text-muted-foreground">WhatsApp integration coming in Milestone 11.</p>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold">WhatsApp</h2>
+        <p className="mt-2 text-muted-foreground">
+          View conversations, reply to leads, and capture new leads from inbound messages.
+        </p>
+      </div>
+      <MessagesInbox />
     </div>
   );
 }

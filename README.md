@@ -58,6 +58,28 @@ See [docs/rbac/overview.md](docs/rbac/overview.md) for guards, tenant isolation,
 
 See [docs/organizations/overview.md](docs/organizations/overview.md) for API reference.
 
+## Milestone 6: Lead Management Core ✅
+
+- **Lead CRUD** — list, create, update, delete with tenant scoping
+- **Pipeline board** — Kanban view grouped by stage (`GET /pipelines/:id/board`)
+- **Assignment** — assign leads to users/teams with activity tracking
+- **Activities & notes** — immutable timeline + notes on leads
+- **Dashboard metrics** — total, open, won, overdue follow-ups
+- **Frontend** — drag-and-drop board, create lead dialog, live dashboard stats
+
+See [docs/leads/overview.md](docs/leads/overview.md) for API reference.
+
+## Milestone 7: WhatsApp Integration ✅
+
+- **Connect WhatsApp** — per-org Meta Cloud API credentials
+- **Webhook** — inbound messages and delivery status from Meta
+- **Lead capture** — auto-create leads from unknown WhatsApp contacts
+- **Inbox** — conversations grouped by lead with unread counts
+- **Outbound replies** — send messages from the dashboard (dev stub supported)
+- **Activity tracking** — `message.received` / `message.sent` on lead timelines
+
+See [docs/whatsapp/overview.md](docs/whatsapp/overview.md) for API reference and webhook setup.
+
 ## Quick Start
 
 ```bash
@@ -109,7 +131,9 @@ leadbox/
 | M3 — Auth System | ✅ Complete |
 | M4 — RBAC & Multi-Tenancy | ✅ Complete |
 | M5 — Organizations & Teams | ✅ Complete |
-| M6 — Lead Management Core | Next |
+| M6 — Lead Management Core | ✅ Complete |
+| M7 — WhatsApp Integration | ✅ Complete |
+| M8+ | Planned |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.
 
