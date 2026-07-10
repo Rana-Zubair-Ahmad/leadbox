@@ -12,7 +12,9 @@ export class LeadActivityService {
     organizationId: string;
     type: ActivityType;
     actorId?: string;
-    leadId: string;
+    leadId?: string;
+    customerId?: string;
+    dealId?: string;
     metadata?: Record<string, unknown>;
   }): Promise<void> {
     await this.activityModel.create({
@@ -20,6 +22,8 @@ export class LeadActivityService {
       type: params.type,
       actorId: params.actorId,
       leadId: params.leadId,
+      customerId: params.customerId,
+      dealId: params.dealId,
       metadata: params.metadata ?? {},
     });
   }

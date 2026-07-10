@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
-import { PipelineBoard, PipelineSummary, StageSummary } from "@leadbox/shared";
+import { PipelineBoard, PipelineSummary, StageSummary, DealBoard } from "@leadbox/shared";
 import { Pipeline, PipelineDocument } from "../../database/schemas/pipeline.schema";
 import { Stage, StageDocument } from "../../database/schemas/stage.schema";
 import { TenantScopedRepository } from "../../common/tenant/tenant-scoped.repository";
+import { DealsService } from "../deals/deals.service";
 import { LeadsService } from "../leads/leads.service";
 import { Lead, LeadDocument } from "../../database/schemas/lead.schema";
 
@@ -15,6 +16,7 @@ export class PipelinesService {
     @InjectModel(Stage.name) private readonly stageModel: Model<Stage>,
     @InjectModel(Lead.name) private readonly leadModel: Model<Lead>,
     private readonly leadsService: LeadsService,
+    private readonly dealsService: DealsService,
   ) {}
 
   async list(organizationId: string): Promise<PipelineSummary[]> {
@@ -55,6 +57,10 @@ export class PipelinesService {
         leads: leadsByStage.get(stage._id.toString()) ?? [],
       })),
     };
+  }
+
+  getDealsBoard(organizationId: string, pipelineId: string): Promise<DealBoard> {
+    return this.dealsService.getBoard(organizationId, pipelineId);
   }
 }
 

@@ -28,6 +28,8 @@ import {
   LeadSummaryDto,
   MoveStageDto,
   NoteSummaryDto,
+  ConvertLeadDto,
+  ConvertLeadResultDto,
   UpdateLeadDto,
 } from "./dto/lead.dto";
 import { LeadsService } from "./leads.service";
@@ -120,6 +122,18 @@ export class LeadsController {
     @Body() dto: MoveStageDto,
   ): Promise<LeadSummaryDto> {
     return this.leadsService.moveStage(user.organizationId, id, dto, user.sub);
+  }
+
+  @Post(":id/convert")
+  @RequirePermissions("leads:write", "customers:write")
+  @ApiOperation({ summary: "Convert lead to customer (and optional deal)" })
+  @ApiResponse({ status: 201, type: ConvertLeadResultDto })
+  convert(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+    @Body() dto: ConvertLeadDto,
+  ): Promise<ConvertLeadResultDto> {
+    return this.leadsService.convert(user.organizationId, id, dto, user.sub);
   }
 
   @Get(":id/activities")

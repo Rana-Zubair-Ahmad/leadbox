@@ -6,7 +6,7 @@ import { RequirePermissions } from "../../common/decorators/require-permissions.
 import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
 import { PermissionsGuard } from "../../common/guards/permissions.guard";
 import { TenantGuard } from "../../common/guards/tenant.guard";
-import { PipelineBoardDto, PipelineSummaryDto } from "./dto/pipeline.dto";
+import { DealBoardDto, PipelineBoardDto, PipelineSummaryDto } from "./dto/pipeline.dto";
 import { PipelinesService } from "./pipelines.service";
 
 @ApiTags("Pipelines")
@@ -33,5 +33,16 @@ export class PipelinesController {
     @Param("id") id: string,
   ): Promise<PipelineBoardDto> {
     return this.pipelinesService.getBoard(user.organizationId, id);
+  }
+
+  @Get(":id/deals-board")
+  @RequirePermissions("deals:read")
+  @ApiOperation({ summary: "Get deals Kanban board data" })
+  @ApiResponse({ status: 200, type: DealBoardDto })
+  dealsBoard(
+    @CurrentUser() user: RequestUser,
+    @Param("id") id: string,
+  ): Promise<DealBoardDto> {
+    return this.pipelinesService.getDealsBoard(user.organizationId, id);
   }
 }

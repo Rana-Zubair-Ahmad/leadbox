@@ -132,6 +132,45 @@ See [docs/rbac/overview.md](../rbac/overview.md) for full RBAC reference.
 
 See [docs/whatsapp/overview.md](../whatsapp/overview.md) for full WhatsApp reference.
 
-## Next: Milestone 8
+## Milestone 8 Deliverables
 
-Customer management — convert leads to customers and manage contact records.
+- Customer CRUD with tenant scoping and text search
+- Contact management nested under customers
+- Lead-to-customer conversion with optional deal creation
+- Dashboard customers page and Kanban convert action
+- `lead.converted` activity tracking
+
+See [docs/customers/overview.md](../customers/overview.md) for full customer reference.
+
+## Milestone 9 Deliverables
+
+- Deal CRUD with tenant scoping and search
+- Deals Kanban board via `/pipelines/:id/deals-board`
+- Win/lose close workflows with customer lifetime value update
+- Dashboard deal metrics
+- Frontend deals page with drag-and-drop and close actions
+
+See [docs/deals/overview.md](../deals/overview.md) for full deals reference.
+
+## Milestone 10 Deliverables
+
+- Task CRUD with assignment, priority, and due dates
+- Scheduled reminders with in-app notification delivery
+- Notifications inbox API
+- Dashboard task metrics
+- Frontend tasks hub at `/dashboard/tasks`
+
+See [docs/tasks/overview.md](../tasks/overview.md) for full tasks reference.
+
+## Milestone 11 Deliverables
+
+- Analytics API gated by `reports:read`
+- Overview, funnel, conversion, source, lost-reasons, and trends endpoints
+- Frontend analytics dashboard at `/dashboard/analytics`
+- Expanded demo seed with funnel/conversion sample data
+
+See [docs/analytics/overview.md](../analytics/overview.md) for full analytics reference.
+
+## Next: Milestone 12
+
+Billing & subscriptions — plan limits, seat management, and trial lifecycle.

@@ -6,6 +6,7 @@ import { CanAccess } from "@/components/auth/can-access";
 import { Button } from "@/components/ui/button";
 import { LeadCard } from "@/components/leads/lead-card";
 import { CreateLeadDialog } from "@/components/leads/create-lead-dialog";
+import { ConvertLeadDialog } from "@/components/leads/convert-lead-dialog";
 import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -16,6 +17,7 @@ export function LeadsBoard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [convertingLead, setConvertingLead] = useState<LeadSummary | null>(null);
   const [draggingLead, setDraggingLead] = useState<LeadSummary | null>(null);
 
   const loadBoard = useCallback(async () => {
@@ -100,7 +102,14 @@ export function LeadsBoard() {
                   onDragStart={() => setDraggingLead(lead)}
                   onDragEnd={() => setDraggingLead(null)}
                 >
-                  <LeadCard lead={lead} />
+                  <LeadCard
+                    lead={lead}
+                    onConvert={
+                      lead.convertedCustomerId
+                        ? undefined
+                        : (l) => setConvertingLead(l)
+                    }
+                  />
                 </div>
               ))}
             </div>
@@ -110,6 +119,16 @@ export function LeadsBoard() {
 
       {showCreate && (
         <CreateLeadDialog onCreated={loadBoard} onClose={() => setShowCreate(false)} />
+      )}
+
+      {convertingLead && (
+        <CanAccess permission="customers:write">
+          <ConvertLeadDialog
+            lead={convertingLead}
+            onConverted={loadBoard}
+            onClose={() => setConvertingLead(null)}
+          />
+        </CanAccess>
       )}
     </div>
   );

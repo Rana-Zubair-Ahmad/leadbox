@@ -1,9 +1,12 @@
 import Link from "next/link";
 import {
   BarChart3,
+  Building2,
+  Handshake,
   LayoutDashboard,
   MessageSquare,
   Settings,
+  CheckSquare,
   Users,
 } from "lucide-react";
 import { APP_NAME } from "@leadbox/shared";
@@ -13,6 +16,9 @@ import { ThemeToggle } from "./theme-toggle";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/leads", label: "Leads", icon: Users },
+  { href: "/dashboard/customers", label: "Customers", icon: Building2 },
+  { href: "/dashboard/deals", label: "Deals", icon: Handshake },
+  { href: "/dashboard/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/dashboard/messages", label: "WhatsApp", icon: MessageSquare },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },

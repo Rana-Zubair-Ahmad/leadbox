@@ -13,6 +13,11 @@ import { TeamsModule } from "./modules/teams/teams.module";
 import { UsersModule } from "./modules/users/users.module";
 import { LeadsModule } from "./modules/leads/leads.module";
 import { PipelinesModule } from "./modules/pipelines/pipelines.module";
+import { CustomersModule } from "./modules/customers/customers.module";
+import { DealsModule } from "./modules/deals/deals.module";
+import { TasksModule } from "./modules/tasks/tasks.module";
+import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { AnalyticsModule } from "./modules/analytics/analytics.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
 import { WhatsAppModule } from "./modules/whatsapp/whatsapp.module";
 import jwtConfig from "./config/jwt.config";
@@ -54,6 +59,11 @@ const monorepoRoot = resolve(process.cwd(), "../..");
     UsersModule,
     LeadsModule,
     PipelinesModule,
+    CustomersModule,
+    DealsModule,
+    TasksModule,
+    NotificationsModule,
+    AnalyticsModule,
     IntegrationsModule,
     WhatsAppModule,
   ],

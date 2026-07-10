@@ -1,5 +1,6 @@
 import {
   Injectable,
+  BadRequestException,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
@@ -7,6 +8,10 @@ import { FilterQuery, Model } from "mongoose";
 import {
   ActivitySummary,
   ActivityType,
+  ContactSummary,
+  ConvertLeadResult,
+  CustomerSummary,
+  DealStatus,
   LeadListResponse,
   LeadMetrics,
   LeadStatus,
@@ -18,9 +23,14 @@ import { Note, NoteDocument } from "../../database/schemas/note.schema";
 import { Activity, ActivityDocument } from "../../database/schemas/activity.schema";
 import { Settings } from "../../database/schemas/settings.schema";
 import { User } from "../../database/schemas/user.schema";
+import { Customer, CustomerDocument } from "../../database/schemas/customer.schema";
+import { Contact, ContactDocument } from "../../database/schemas/contact.schema";
+import { Deal } from "../../database/schemas/deal.schema";
+import { Stage } from "../../database/schemas/stage.schema";
 import { TenantScopedRepository } from "../../common/tenant/tenant-scoped.repository";
 import {
   AssignLeadDto,
+  ConvertLeadDto,
   CreateLeadDto,
   CreateNoteDto,
   LeadListQueryDto,
@@ -37,6 +47,10 @@ export class LeadsService {
     @InjectModel(Activity.name) private readonly activityModel: Model<Activity>,
     @InjectModel(Settings.name) private readonly settingsModel: Model<Settings>,
     @InjectModel(User.name) private readonly userModel: Model<User>,
+    @InjectModel(Customer.name) private readonly customerModel: Model<Customer>,
+    @InjectModel(Contact.name) private readonly contactModel: Model<Contact>,
+    @InjectModel(Deal.name) private readonly dealModel: Model<Deal>,
+    @InjectModel(Stage.name) private readonly stageModel: Model<Stage>,
     private readonly leadActivity: LeadActivityService,
   ) {}
 
@@ -238,6 +252,102 @@ export class LeadsService {
     return this.getById(organizationId, leadId);
   }
 
+  async convert(
+    organizationId: string,
+    leadId: string,
+    dto: ConvertLeadDto,
+    actorId: string,
+  ): Promise<ConvertLeadResult> {
+    const repo = new TenantScopedRepository(this.leadModel, organizationId);
+    const lead = await repo.findById(leadId);
+    if (!lead) throw new NotFoundException("Lead not found");
+    if (lead.convertedCustomerId) {
+      throw new BadRequestException("Lead has already been converted");
+    }
+
+    const customerName =
+      lead.company?.trim() ||
+      [lead.firstName, lead.lastName].filter(Boolean).join(" ").trim() ||
+      lead.firstName;
+
+    const customer = await this.customerModel.create({
+      organizationId,
+      name: customerName,
+      email: lead.email,
+      phone: lead.phone,
+      assignedTo: lead.assignedTo,
+      leadId: lead._id.toString(),
+      lifetimeValue: lead.value ?? 0,
+      currency: lead.currency,
+      tags: lead.tags ?? [],
+    });
+
+    const contact = await this.contactModel.create({
+      organizationId,
+      customerId: customer._id.toString(),
+      leadId: lead._id.toString(),
+      firstName: lead.firstName,
+      lastName: lead.lastName,
+      email: lead.email,
+      phone: lead.phone,
+      title: lead.title,
+      isPrimary: true,
+    });
+
+    let dealId: string | undefined;
+    const shouldCreateDeal = dto.createDeal ?? Boolean(lead.value && lead.pipelineId && lead.stageId);
+
+    if (shouldCreateDeal && lead.pipelineId && lead.stageId) {
+      const stage = await this.stageModel.findOne({
+        _id: lead.stageId,
+        organizationId,
+        pipelineId: lead.pipelineId,
+      });
+      const deal = await this.dealModel.create({
+        organizationId,
+        customerId: customer._id.toString(),
+        leadId: lead._id.toString(),
+        pipelineId: lead.pipelineId,
+        stageId: lead.stageId,
+        title: dto.dealTitle?.trim() || `${customerName} — Deal`,
+        value: lead.value ?? 0,
+        currency: lead.currency,
+        status: DealStatus.OPEN,
+        probability: stage?.probability ?? 0,
+        assignedTo: lead.assignedTo,
+      });
+      dealId = deal._id.toString();
+      lead.convertedDealId = dealId;
+    }
+
+    const now = new Date();
+    lead.convertedCustomerId = customer._id.toString();
+    lead.convertedAt = now;
+    lead.status = LeadStatus.WON;
+    await lead.save();
+
+    await this.leadActivity.record({
+      organizationId,
+      type: ActivityType.LEAD_CONVERTED,
+      actorId,
+      leadId: lead._id.toString(),
+      customerId: customer._id.toString(),
+      dealId,
+      metadata: {
+        customerId: customer._id.toString(),
+        contactId: contact._id.toString(),
+        dealId,
+      },
+    });
+
+    return {
+      leadId: lead._id.toString(),
+      customer: toCustomerSummary(customer),
+      contact: toContactSummary(contact),
+      dealId,
+    };
+  }
+
   async listActivities(organizationId: string, leadId: string): Promise<ActivitySummary[]> {
     await this.getById(organizationId, leadId);
 
@@ -352,6 +462,41 @@ function toLeadSummary(lead: LeadDocument, assignedToName?: string): LeadSummary
     tags: lead.tags ?? [],
     lastContactedAt: lead.lastContactedAt?.toISOString(),
     nextFollowUpAt: lead.nextFollowUpAt?.toISOString(),
+    convertedCustomerId: lead.convertedCustomerId?.toString(),
+    convertedAt: lead.convertedAt?.toISOString(),
     createdAt: (lead as { createdAt?: Date }).createdAt?.toISOString() ?? new Date().toISOString(),
+  };
+}
+
+function toCustomerSummary(customer: CustomerDocument): CustomerSummary {
+  return {
+    id: customer._id.toString(),
+    name: customer.name,
+    email: customer.email,
+    phone: customer.phone,
+    website: customer.website,
+    industry: customer.industry,
+    assignedTo: customer.assignedTo?.toString(),
+    leadId: customer.leadId?.toString(),
+    lifetimeValue: customer.lifetimeValue,
+    currency: customer.currency,
+    tags: customer.tags ?? [],
+    contactCount: 1,
+    createdAt: (customer as { createdAt?: Date }).createdAt?.toISOString() ?? new Date().toISOString(),
+  };
+}
+
+function toContactSummary(contact: ContactDocument): ContactSummary {
+  return {
+    id: contact._id.toString(),
+    customerId: contact.customerId?.toString(),
+    leadId: contact.leadId?.toString(),
+    firstName: contact.firstName,
+    lastName: contact.lastName,
+    email: contact.email,
+    phone: contact.phone,
+    title: contact.title,
+    isPrimary: contact.isPrimary,
+    createdAt: (contact as { createdAt?: Date }).createdAt?.toISOString() ?? new Date().toISOString(),
   };
 }

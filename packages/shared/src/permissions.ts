@@ -8,6 +8,8 @@ export const SYSTEM_PERMISSIONS = [
   "customers:write",
   "deals:read",
   "deals:write",
+  "tasks:read",
+  "tasks:write",
   "teams:read",
   "teams:write",
   "settings:read",

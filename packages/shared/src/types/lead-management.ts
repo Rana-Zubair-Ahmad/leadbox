@@ -22,6 +22,8 @@ export interface LeadSummary {
   tags: Array<{ name: string; color?: string }>;
   lastContactedAt?: string;
   nextFollowUpAt?: string;
+  convertedCustomerId?: string;
+  convertedAt?: string;
   createdAt: string;
 }
 

@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsMongoId,
@@ -13,6 +14,10 @@ import {
 } from "class-validator";
 import {
   ActivitySummary,
+  ConvertLeadPayload,
+  ConvertLeadResult,
+  CustomerSummary,
+  ContactSummary,
   LeadListResponse,
   LeadMetrics,
   LeadSource,
@@ -21,6 +26,7 @@ import {
   NoteSummary,
   Priority,
 } from "@leadbox/shared";
+import { ContactSummaryDto, CustomerSummaryDto } from "../../customers/dto/customer.dto";
 
 export class LeadListQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsEnum(LeadStatus) status?: LeadStatus;
@@ -69,6 +75,11 @@ export class MoveStageDto {
   @ApiProperty() @IsMongoId() stageId!: string;
 }
 
+export class ConvertLeadDto implements ConvertLeadPayload {
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() createDeal?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) dealTitle?: string;
+}
+
 export class CreateNoteDto {
   @ApiProperty() @IsString() @MinLength(1) @MaxLength(5000) content!: string;
   @ApiPropertyOptional() @IsOptional() isPinned?: boolean;
@@ -95,6 +106,8 @@ export class LeadSummaryDto implements LeadSummary {
   @ApiProperty() tags!: LeadSummary["tags"];
   @ApiPropertyOptional() lastContactedAt?: string;
   @ApiPropertyOptional() nextFollowUpAt?: string;
+  @ApiPropertyOptional() convertedCustomerId?: string;
+  @ApiPropertyOptional() convertedAt?: string;
   @ApiProperty() createdAt!: string;
 }
 
@@ -130,4 +143,11 @@ export class NoteSummaryDto implements NoteSummary {
   @ApiProperty() content!: string;
   @ApiProperty() isPinned!: boolean;
   @ApiProperty() createdAt!: string;
+}
+
+export class ConvertLeadResultDto implements ConvertLeadResult {
+  @ApiProperty() leadId!: string;
+  @ApiProperty({ type: CustomerSummaryDto }) customer!: CustomerSummaryDto;
+  @ApiProperty({ type: ContactSummaryDto }) contact!: ContactSummaryDto;
+  @ApiPropertyOptional() dealId?: string;
 }

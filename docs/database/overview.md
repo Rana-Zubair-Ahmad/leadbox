@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 8
+## Next: Milestone 12
 
-Customer management — lead conversion and customer records.
+Billing & subscriptions — plan limits, seat management, and trial lifecycle.

@@ -16,6 +16,7 @@ Lead CRUD, pipeline Kanban board, assignment, activity tracking, and notes.
 | DELETE | `/leads/:id` | `leads:delete` | Soft-delete lead |
 | PATCH | `/leads/:id/assign` | `leads:assign` | Assign to user/team |
 | PATCH | `/leads/:id/stage` | `leads:write` | Move to stage |
+| POST | `/leads/:id/convert` | `leads:write` + `customers:write` | Convert to customer |
 | GET | `/leads/:id/activities` | `leads:read` | Activity timeline |
 | GET | `/leads/:id/notes` | `leads:read` | List notes |
 | POST | `/leads/:id/notes` | `leads:write` | Add note |
@@ -37,6 +38,7 @@ Immutable activities are recorded automatically:
 | Lead updated | `lead.updated` |
 | Lead assigned | `lead.assigned` |
 | Stage moved | `lead.status_changed` |
+| Lead converted | `lead.converted` |
 | Note added | `note.added` |
 
 ## Frontend

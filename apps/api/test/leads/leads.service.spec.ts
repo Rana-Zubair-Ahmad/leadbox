@@ -19,6 +19,10 @@ describe("LeadsService", () => {
   const activityModel = { find: jest.fn(), create: jest.fn() };
   const settingsModel = { findOne: jest.fn() };
   const userModel = { find: jest.fn(), findById: jest.fn() };
+  const customerModel = { create: jest.fn() };
+  const contactModel = { create: jest.fn() };
+  const dealModel = { create: jest.fn() };
+  const stageModel = { findOne: jest.fn() };
   const leadActivity = {
     record: jest.fn(),
   } as unknown as LeadActivityService;
@@ -29,6 +33,10 @@ describe("LeadsService", () => {
     activityModel as never,
     settingsModel as never,
     userModel as never,
+    customerModel as never,
+    contactModel as never,
+    dealModel as never,
+    stageModel as never,
     leadActivity,
   );
 

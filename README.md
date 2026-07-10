@@ -80,6 +80,46 @@ See [docs/leads/overview.md](docs/leads/overview.md) for API reference.
 
 See [docs/whatsapp/overview.md](docs/whatsapp/overview.md) for API reference and webhook setup.
 
+## Milestone 8: Customer Management ✅
+
+- **Customer CRUD** — list, create, update, delete with search
+- **Contacts** — manage contacts per customer with primary contact flag
+- **Lead conversion** — convert leads to customers (+ optional deal)
+- **Activity tracking** — `lead.converted` on conversion
+- **Frontend** — customers page and convert action on Kanban board
+
+See [docs/customers/overview.md](docs/customers/overview.md) for API reference.
+
+## Milestone 9: Deals Pipeline ✅
+
+- **Deal CRUD** — list, create, update, delete with filters
+- **Pipeline board** — Kanban view with drag-and-drop stage moves
+- **Close workflows** — mark won (updates customer LTV) or lost with reason
+- **Dashboard metrics** — open pipeline value, won this month
+- **Activity tracking** — `deal.created`, `deal.won`, `deal.lost`
+
+See [docs/deals/overview.md](docs/deals/overview.md) for API reference.
+
+## Milestone 10: Tasks & Reminders ✅
+
+- **Task CRUD** — assign, prioritize, due dates, complete/delete
+- **Reminders** — schedule follow-ups with in-app notification delivery
+- **Notifications** — inbox with read/unread state
+- **Activity tracking** — `task.created` / `task.completed` on lead timelines
+- **Dashboard metrics** — open, overdue, due today, done this week
+
+See [docs/tasks/overview.md](docs/tasks/overview.md) for API reference.
+
+## Milestone 11: Analytics & Reporting ✅
+
+- **Overview KPIs** — conversion rates, pipeline value, customers
+- **Pipeline funnels** — stage distribution for leads and deals
+- **Conversion metrics** — lead→customer/deal rates and cycle times
+- **Source & lost-reason** breakdowns
+- **30-day trends** — created, converted, won, lost
+
+See [docs/analytics/overview.md](docs/analytics/overview.md) for API reference.
+
 ## Quick Start
 
 ```bash
@@ -133,7 +173,11 @@ leadbox/
 | M5 — Organizations & Teams | ✅ Complete |
 | M6 — Lead Management Core | ✅ Complete |
 | M7 — WhatsApp Integration | ✅ Complete |
-| M8+ | Planned |
+| M8 — Customer Management | ✅ Complete |
+| M9 — Deals Pipeline | ✅ Complete |
+| M10 — Tasks & Reminders | ✅ Complete |
+| M11 — Analytics & Reporting | ✅ Complete |
+| M12+ | Planned |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.
 
