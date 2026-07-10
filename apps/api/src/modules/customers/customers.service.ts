@@ -200,7 +200,8 @@ export class CustomersService {
     if (customers.length === 0) return [];
 
     const assigneeIds = customers.map((c) => c.assignedTo).filter(Boolean) as string[];
-    const customerIds = customers.map((c) => c._id.toString());
+    // Aggregations skip Mongoose casting — keep ObjectIds for both match fields.
+    const customerIds = customers.map((c) => c._id);
 
     const [users, contactCounts] = await Promise.all([
       this.userModel.find({ _id: { $in: assigneeIds }, organizationId }).lean(),
