@@ -9,6 +9,9 @@ export * from "./types/customer-management";
 export * from "./types/deal-management";
 export * from "./types/task-management";
 export * from "./types/analytics";
+export * from "./types/billing-management";
+export * from "./types/template-management";
+export * from "./types/audit-management";
 export * from "./permissions";
 export * from "./roles";
 

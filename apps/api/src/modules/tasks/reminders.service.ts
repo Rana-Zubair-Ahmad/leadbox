@@ -113,23 +113,34 @@ export class RemindersService {
     return toReminderSummary(reminder);
   }
 
-  /** Process due reminders — creates in-app notifications (M10 stub for queue workers). */
+  /** Process due reminders for one user — creates in-app notifications. */
   async processDueReminders(organizationId: string, userId: string): Promise<number> {
-    const now = new Date();
-    const due = await this.reminderModel
-      .find({
-        organizationId,
-        userId,
-        status: ReminderStatus.SCHEDULED,
-        remindAt: { $lte: now },
-      })
-      .lean<ReminderDocument[]>();
+    return this.deliverDue({ organizationId, userId });
+  }
 
+  /** Process all due reminders across tenants (BullMQ worker). */
+  async processAllDueReminders(): Promise<number> {
+    return this.deliverDue({});
+  }
+
+  private async deliverDue(scope: {
+    organizationId?: string;
+    userId?: string;
+  }): Promise<number> {
+    const now = new Date();
+    const filter: FilterQuery<Reminder> = {
+      status: ReminderStatus.SCHEDULED,
+      remindAt: { $lte: now },
+    };
+    if (scope.organizationId) filter.organizationId = scope.organizationId;
+    if (scope.userId) filter.userId = scope.userId;
+
+    const due = await this.reminderModel.find(filter).lean<ReminderDocument[]>();
     if (due.length === 0) return 0;
 
     for (const reminder of due) {
       await this.notificationModel.create({
-        organizationId,
+        organizationId: reminder.organizationId.toString(),
         userId: reminder.userId.toString(),
         type: NotificationType.REMINDER,
         title: reminder.title,

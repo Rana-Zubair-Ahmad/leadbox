@@ -171,6 +171,15 @@ See [docs/tasks/overview.md](../tasks/overview.md) for full tasks reference.
 
 See [docs/analytics/overview.md](../analytics/overview.md) for full analytics reference.
 
-## Next: Milestone 12
+## Milestone 12–17 Deliverables
 
-Billing & subscriptions — plan limits, seat management, and trial lifecycle.
+- Billing & subscriptions with plans, seats, invoices
+- Message templates, lead attachments, audit trail
+- BullMQ reminder workers and email provider hook
+- Production Docker Compose, nginx, CI, deploy docs
+
+See [docs/billing/overview.md](../billing/overview.md), [docs/platform/overview.md](../platform/overview.md), and [docs/deployment/production.md](../deployment/production.md).
+
+## Status
+
+All planned milestones (M1–M17) are complete.

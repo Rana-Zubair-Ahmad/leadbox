@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   BarChart3,
   Building2,
+  CreditCard,
   Handshake,
   LayoutDashboard,
   MessageSquare,
@@ -21,10 +22,11 @@ const navItems = [
   { href: "/dashboard/tasks", label: "Tasks", icon: CheckSquare },
   { href: "/dashboard/messages", label: "WhatsApp", icon: MessageSquare },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
-/** Dashboard shell sidebar — placeholder navigation for CRM routes (wired in later milestones). */
+/** Dashboard shell sidebar navigation. */
 export function DashboardSidebar() {
   return (
     <aside className="flex h-full w-64 flex-col border-r border-border bg-card">

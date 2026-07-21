@@ -189,6 +189,6 @@ Set `SEED_DATABASE=true` in `.env` and restart the API. This creates:
 
 ---
 
-## Next: Milestone 12
+## Status
 
-Billing & subscriptions — plan limits, seat management, and trial lifecycle.
+Milestones M1–M17 are complete. See [docs/deployment/production.md](../deployment/production.md) for production deploy.

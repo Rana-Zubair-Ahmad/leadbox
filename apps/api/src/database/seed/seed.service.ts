@@ -13,6 +13,7 @@ import {
   SubscriptionStatus,
   SYSTEM_PERMISSIONS,
   SYSTEM_ROLE_SLUGS,
+  TemplateType,
   UserStatus,
 } from "@leadbox/shared";
 import { Organization } from "../schemas/organization.schema";
@@ -25,6 +26,7 @@ import { Lead } from "../schemas/lead.schema";
 import { Customer } from "../schemas/customer.schema";
 import { Contact } from "../schemas/contact.schema";
 import { Deal } from "../schemas/deal.schema";
+import { Template } from "../schemas/template.schema";
 import { Settings } from "../schemas/settings.schema";
 import { Subscription } from "../schemas/subscription.schema";
 import { Team } from "../schemas/team.schema";
@@ -50,6 +52,7 @@ export class SeedService implements OnModuleInit {
     @InjectModel(Customer.name) private readonly customerModel: Model<Customer>,
     @InjectModel(Contact.name) private readonly contactModel: Model<Contact>,
     @InjectModel(Deal.name) private readonly dealModel: Model<Deal>,
+    @InjectModel(Template.name) private readonly templateModel: Model<Template>,
     @InjectModel(Settings.name) private readonly settingsModel: Model<Settings>,
     @InjectModel(Subscription.name) private readonly subscriptionModel: Model<Subscription>,
     @InjectModel(Team.name) private readonly teamModel: Model<Team>,
@@ -71,6 +74,7 @@ export class SeedService implements OnModuleInit {
     if (existing) {
       await this.ensureDemoCredentials(existing._id);
       await this.ensureAnalyticsSampleData(existing._id);
+      await this.ensureSampleTemplates(existing._id);
       this.logger.log("Demo organization already exists — ensured demo login credentials");
       return;
     }
@@ -183,10 +187,41 @@ export class SeedService implements OnModuleInit {
       String(pipeline._id),
       stages,
     );
+    await this.ensureSampleTemplates(org._id);
 
     this.logger.log(
       `Seeded demo org "${org.name}" — login with admin@demo-company.com / Password123!`,
     );
+  }
+
+  private async ensureSampleTemplates(organizationId: unknown) {
+    const count = await this.templateModel.countDocuments({
+      organizationId,
+      deletedAt: null,
+    });
+    if (count > 0) return;
+
+    await this.templateModel.insertMany([
+      {
+        organizationId,
+        name: "WhatsApp Greeting",
+        type: TemplateType.WHATSAPP,
+        body: "Hi {{name}}, thanks for messaging us! How can we help today?",
+        variables: ["name"],
+        isApproved: true,
+        language: "en",
+      },
+      {
+        organizationId,
+        name: "Follow-up Email",
+        type: TemplateType.EMAIL,
+        subject: "Following up — {{company}}",
+        body: "Hi {{name}},\n\nJust checking in on our conversation. Happy to answer any questions.\n\nBest regards",
+        variables: ["name", "company"],
+        isApproved: true,
+        language: "en",
+      },
+    ]);
   }
 
   /** Backfill funnel sample data for existing demo orgs that only have the original lead. */

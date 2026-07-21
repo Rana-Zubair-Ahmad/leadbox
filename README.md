@@ -120,6 +120,31 @@ See [docs/tasks/overview.md](docs/tasks/overview.md) for API reference.
 
 See [docs/analytics/overview.md](docs/analytics/overview.md) for API reference.
 
+## Milestone 12: Billing & Subscriptions ✅
+
+- Plan catalog, seat limits, trial lifecycle
+- Invoices with mark-paid flow
+- Frontend at `/dashboard/billing`
+
+See [docs/billing/overview.md](docs/billing/overview.md).
+
+## Milestones 13–16: Platform Features ✅
+
+- **M13 Templates** — WhatsApp/email/SMS templates with variables
+- **M14 Attachments** — lead file upload/download (local disk, S3-ready keys)
+- **M15 Audit logs** — append-only trail + Settings viewer
+- **M16 Jobs** — BullMQ reminder worker + email provider hook
+
+See [docs/platform/overview.md](docs/platform/overview.md).
+
+## Milestone 17: Production Deployment ✅
+
+- Production Docker Compose + nginx reverse proxy
+- Prod API/Web Dockerfiles, CI pipeline
+- Deployment guide
+
+See [docs/deployment/production.md](docs/deployment/production.md).
+
 ## Quick Start
 
 ```bash
@@ -177,7 +202,12 @@ leadbox/
 | M9 — Deals Pipeline | ✅ Complete |
 | M10 — Tasks & Reminders | ✅ Complete |
 | M11 — Analytics & Reporting | ✅ Complete |
-| M12+ | Planned |
+| M12 — Billing & Subscriptions | ✅ Complete |
+| M13 — Message Templates | ✅ Complete |
+| M14 — File Attachments | ✅ Complete |
+| M15 — Audit Logging | ✅ Complete |
+| M16 — Background Jobs & Email | ✅ Complete |
+| M17 — Production Deployment | ✅ Complete |
 
 See [docs/architecture/overview.md](docs/architecture/overview.md) for architecture decisions.
 

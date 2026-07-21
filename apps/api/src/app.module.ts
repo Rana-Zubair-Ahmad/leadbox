@@ -18,6 +18,11 @@ import { DealsModule } from "./modules/deals/deals.module";
 import { TasksModule } from "./modules/tasks/tasks.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { AnalyticsModule } from "./modules/analytics/analytics.module";
+import { BillingModule } from "./modules/billing/billing.module";
+import { TemplatesModule } from "./modules/templates/templates.module";
+import { AttachmentsModule } from "./modules/attachments/attachments.module";
+import { AuditModule } from "./modules/audit/audit.module";
+import { JobsModule } from "./modules/jobs/jobs.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
 import { WhatsAppModule } from "./modules/whatsapp/whatsapp.module";
 import jwtConfig from "./config/jwt.config";
@@ -64,6 +69,11 @@ const monorepoRoot = resolve(process.cwd(), "../..");
     TasksModule,
     NotificationsModule,
     AnalyticsModule,
+    BillingModule,
+    TemplatesModule,
+    AttachmentsModule,
+    AuditModule,
+    JobsModule,
     IntegrationsModule,
     WhatsAppModule,
   ],
