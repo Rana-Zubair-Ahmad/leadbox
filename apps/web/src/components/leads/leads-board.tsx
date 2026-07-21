@@ -9,10 +9,13 @@ import { CreateLeadDialog } from "@/components/leads/create-lead-dialog";
 import { ConvertLeadDialog } from "@/components/leads/convert-lead-dialog";
 import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
 import { useAuthStore } from "@/stores/auth-store";
+import { usePermissions } from "@/hooks/use-permissions";
 
 /** Kanban pipeline board for leads. */
 export function LeadsBoard() {
   const accessToken = useAuthStore((s) => s.accessToken);
+  const { can } = usePermissions();
+  const canConvert = can(["leads:write", "customers:write"], "all");
   const [board, setBoard] = useState<PipelineBoard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +108,7 @@ export function LeadsBoard() {
                   <LeadCard
                     lead={lead}
                     onConvert={
-                      lead.convertedCustomerId
+                      !canConvert || lead.convertedCustomerId
                         ? undefined
                         : (l) => setConvertingLead(l)
                     }
@@ -122,7 +125,7 @@ export function LeadsBoard() {
       )}
 
       {convertingLead && (
-        <CanAccess permission="customers:write">
+        <CanAccess permission={["leads:write", "customers:write"]} mode="all">
           <ConvertLeadDialog
             lead={convertingLead}
             onConverted={loadBoard}

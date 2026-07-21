@@ -10,7 +10,7 @@ import { AppModule } from "./app.module";
  * Configures global validation, API prefix, Swagger docs, and structured logging.
  */
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, rawBody: true });
 
   app.useLogger(app.get(Logger));
   app.use(cookieParser());

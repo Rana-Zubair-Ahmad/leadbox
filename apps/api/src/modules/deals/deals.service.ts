@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { FilterQuery, Model } from "mongoose";
+import { FilterQuery, Model, Types } from "mongoose";
 import {
   ActivityType,
   DealBoard,
@@ -91,7 +91,13 @@ export class DealsService {
         closedAt: { $gte: monthStart },
       }),
       this.dealModel.aggregate<{ total: number }>([
-        { $match: { organizationId, deletedAt: null, status: DealStatus.OPEN } },
+        {
+          $match: {
+            organizationId: new Types.ObjectId(organizationId),
+            deletedAt: null,
+            status: DealStatus.OPEN,
+          },
+        },
         { $group: { _id: null, total: { $sum: "$value" } } },
       ]),
     ]);

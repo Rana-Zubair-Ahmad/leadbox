@@ -38,13 +38,18 @@ export function MessagesInbox() {
     setLoading(true);
     setError(null);
     try {
-      const [integration, threads] = await Promise.all([
-        getWhatsAppStatus(accessToken),
-        listConversations(accessToken),
-      ]);
-      setStatus(integration);
+      // Conversations only need leads:read — don't fail the whole inbox if
+      // integrations:read is missing (Members can still use chat).
+      const threads = await listConversations(accessToken);
       setConversations(threads);
       setSelectedLeadId((current) => current ?? threads[0]?.leadId ?? null);
+
+      try {
+        const integration = await getWhatsAppStatus(accessToken);
+        setStatus(integration);
+      } catch {
+        setStatus(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load WhatsApp inbox");
     } finally {

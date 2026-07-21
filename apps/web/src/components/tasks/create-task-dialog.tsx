@@ -41,7 +41,15 @@ export function CreateTaskDialog({ onCreated, onClose }: CreateTaskDialogProps) 
           setForm((f) => ({ ...f, assignedTo: currentUserId }));
         }
       })
-      .catch(() => setUsers([]));
+      .catch(() => {
+        // Members often lack users:read — default assignee to self.
+        if (currentUserId) {
+          setUsers([{ id: currentUserId, name: "Me" }]);
+          setForm((f) => ({ ...f, assignedTo: currentUserId }));
+        } else {
+          setUsers([]);
+        }
+      });
   }, [accessToken, currentUserId]);
 
   const handleSubmit = async (e: React.FormEvent) => {

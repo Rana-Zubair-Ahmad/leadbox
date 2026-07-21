@@ -57,7 +57,7 @@ export class LeadsService {
   async list(organizationId: string, query: LeadListQueryDto): Promise<LeadListResponse> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
-    const filter: FilterQuery<Lead> = { organizationId };
+    const filter: FilterQuery<Lead> = { organizationId, deletedAt: null };
 
     if (query.status) filter.status = query.status;
     if (query.stageId) filter.stageId = query.stageId;

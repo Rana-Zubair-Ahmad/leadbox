@@ -29,6 +29,10 @@ export function AcceptInviteForm() {
       setError("Passwords do not match");
       return;
     }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password)) {
+      setError("Password must be at least 8 characters with uppercase, lowercase, and a number");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -60,7 +64,11 @@ export function AcceptInviteForm() {
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={8}
+            autoComplete="new-password"
           />
+          <p className="text-xs text-muted-foreground">
+            At least 8 characters with uppercase, lowercase, and a number
+          </p>
         </div>
 
         <div className="space-y-2">

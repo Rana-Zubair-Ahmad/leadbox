@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
+import { Model, Types } from "mongoose";
 import {
   AnalyticsOverview,
   AnalyticsTrends,
@@ -20,6 +20,11 @@ import { Pipeline, PipelineDocument } from "../../database/schemas/pipeline.sche
 import { Stage, StageDocument } from "../../database/schemas/stage.schema";
 import { AnalyticsQueryDto } from "./dto/analytics.dto";
 
+/** Aggregations skip Mongoose casting — always match ObjectId fields as ObjectIds. */
+function tenantMatch(organizationId: string) {
+  return { organizationId: new Types.ObjectId(organizationId), deletedAt: null };
+}
+
 @Injectable()
 export class AnalyticsService {
   constructor(
@@ -33,7 +38,7 @@ export class AnalyticsService {
   async getOverview(organizationId: string): Promise<AnalyticsOverview> {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const base = { organizationId, deletedAt: null };
+    const base = tenantMatch(organizationId);
 
     const [
       totalLeads,
@@ -107,8 +112,7 @@ export class AnalyticsService {
     }>([
       {
         $match: {
-          organizationId,
-          deletedAt: null,
+          ...tenantMatch(organizationId),
           pipelineId: pipeline._id,
         },
       },
@@ -144,7 +148,7 @@ export class AnalyticsService {
   }
 
   async getConversion(organizationId: string): Promise<ConversionMetrics> {
-    const base = { organizationId, deletedAt: null };
+    const base = tenantMatch(organizationId);
 
     const [
       totalLeads,
@@ -210,7 +214,7 @@ export class AnalyticsService {
       leads: number;
       converted: number;
     }>([
-      { $match: { organizationId, deletedAt: null } },
+      { $match: tenantMatch(organizationId) },
       {
         $group: {
           _id: "$source",
@@ -235,8 +239,7 @@ export class AnalyticsService {
     const rows = await this.dealModel.aggregate<{ _id: string | null; count: number }>([
       {
         $match: {
-          organizationId,
-          deletedAt: null,
+          ...tenantMatch(organizationId),
           status: DealStatus.LOST,
         },
       },
@@ -264,8 +267,7 @@ export class AnalyticsService {
       this.leadModel.aggregate<{ _id: string; count: number }>([
         {
           $match: {
-            organizationId,
-            deletedAt: null,
+            ...tenantMatch(organizationId),
             createdAt: { $gte: start },
           },
         },
@@ -279,8 +281,7 @@ export class AnalyticsService {
       this.leadModel.aggregate<{ _id: string; count: number }>([
         {
           $match: {
-            organizationId,
-            deletedAt: null,
+            ...tenantMatch(organizationId),
             convertedAt: { $gte: start },
           },
         },
@@ -294,8 +295,7 @@ export class AnalyticsService {
       this.dealModel.aggregate<{ _id: { day: string; status: string }; count: number }>([
         {
           $match: {
-            organizationId,
-            deletedAt: null,
+            ...tenantMatch(organizationId),
             status: { $in: [DealStatus.WON, DealStatus.LOST] },
             closedAt: { $gte: start },
           },
