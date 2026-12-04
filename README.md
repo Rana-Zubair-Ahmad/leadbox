@@ -220,6 +220,7 @@ pnpm dev          # Start all apps in development mode
 pnpm build        # Build all apps
 pnpm test         # Run all tests
 pnpm lint         # Lint all packages
+./scripts/smoke-test.sh   # End-to-end API smoke test (needs the stack running)
 ```
 
 ## License
