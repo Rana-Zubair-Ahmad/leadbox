@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import type {
   WhatsAppConversationSummary,
   WhatsAppIntegrationSummary,
@@ -17,6 +18,7 @@ import {
   simulateInboundMessage,
 } from "@/lib/api/whatsapp";
 import { useAuthStore } from "@/stores/auth-store";
+import { cn } from "@/lib/utils";
 
 /** WhatsApp inbox with conversations and chat. */
 export function MessagesInbox() {
@@ -32,6 +34,7 @@ export function MessagesInbox() {
     contactName: "Ahmed Khan",
   });
   const [simulating, setSimulating] = useState(false);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!accessToken) return;
@@ -130,21 +133,40 @@ export function MessagesInbox() {
         </CanAccess>
       )}
 
+      {/* On mobile, show either the list or the open chat; side by side from md up. */}
       <div className="flex min-h-[520px] overflow-hidden rounded-lg border border-border bg-card">
-        <div className="w-full max-w-sm border-r border-border">
+        <div
+          className={cn(
+            "w-full border-border md:block md:max-w-sm md:border-r",
+            mobileChatOpen && "hidden",
+          )}
+        >
           <ConversationsList
             conversations={conversations}
             selectedLeadId={selectedLeadId}
-            onSelect={setSelectedLeadId}
+            onSelect={(leadId) => {
+              setSelectedLeadId(leadId);
+              setMobileChatOpen(true);
+            }}
           />
         </div>
-        <ChatPanel
-          leadId={selectedLeadId}
-          leadName={selectedConversation?.leadName}
-          phone={selectedConversation?.phone}
-          connected={status?.connected === true && status.isActive}
-          onMessageSent={load}
-        />
+        <div className={cn("min-w-0 flex-1 flex-col md:flex", mobileChatOpen ? "flex" : "hidden")}>
+          <button
+            type="button"
+            onClick={() => setMobileChatOpen(false)}
+            className="flex items-center gap-1 border-b border-border px-4 py-2 text-sm text-muted-foreground hover:text-foreground md:hidden"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            All conversations
+          </button>
+          <ChatPanel
+            leadId={selectedLeadId}
+            leadName={selectedConversation?.leadName}
+            phone={selectedConversation?.phone}
+            connected={status?.connected === true && status.isActive}
+            onMessageSent={load}
+          />
+        </div>
       </div>
     </div>
   );
