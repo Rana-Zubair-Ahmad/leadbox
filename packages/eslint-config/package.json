@@ -2,5 +2,19 @@
   "name": "@leadbox/eslint-config",
   "version": "0.1.0",
   "private": true,
-  "files": ["base.js", "nestjs.js", "nextjs.js"]
+  "type": "module",
+  "files": ["base.js", "nestjs.js"],
+  "exports": {
+    "./base": "./base.js",
+    "./nestjs": "./nestjs.js"
+  },
+  "dependencies": {
+    "@eslint/js": "^9.28.0",
+    "eslint-config-prettier": "^10.1.5",
+    "globals": "^16.2.0",
+    "typescript-eslint": "^8.34.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.0.0"
+  }
 }
