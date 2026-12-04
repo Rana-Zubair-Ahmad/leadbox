@@ -97,6 +97,8 @@ pnpm --filter @leadbox/api test
 pnpm --filter @leadbox/web test
 ```
 
+For a full manual product walkthrough (Admin CRM path, roles, WhatsApp, billing), see [../testing/e2e-guide.md](../testing/e2e-guide.md).
+
 ---
 
 ## Troubleshooting

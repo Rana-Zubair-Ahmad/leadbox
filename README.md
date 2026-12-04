@@ -161,6 +161,8 @@ docker compose -f infra/docker/docker-compose.dev.yml up --build
 
 See [docs/deployment/local-setup.md](docs/deployment/local-setup.md) for full instructions.
 
+**End-to-end QA:** follow [docs/testing/e2e-guide.md](docs/testing/e2e-guide.md) to test the complete product flow (auth → CRM → WhatsApp → analytics → billing → settings).
+
 ## Project Structure
 
 ```
