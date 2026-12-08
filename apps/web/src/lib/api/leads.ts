@@ -1,5 +1,7 @@
 import type {
   ActivitySummary,
+  LeadIntent,
+  UpdateLeadIntentPayload,
   LeadListResponse,
   LeadMetrics,
   LeadSummary,
@@ -102,4 +104,21 @@ export function listPipelines(accessToken: string): Promise<PipelineSummary[]> {
 
 export function getPipelineBoard(accessToken: string, pipelineId: string): Promise<PipelineBoard> {
   return apiFetch<PipelineBoard>(`/pipelines/${pipelineId}/board`, accessToken);
+}
+
+/** Re-score a lead's interest from its WhatsApp conversation now. */
+export function scoreLead(accessToken: string, id: string): Promise<LeadIntent> {
+  return apiFetch<LeadIntent>(`/leads/${id}/score`, accessToken, { method: "POST" });
+}
+
+/** Agent correction of the AI's interest label. */
+export function updateLeadIntent(
+  accessToken: string,
+  id: string,
+  data: UpdateLeadIntentPayload,
+): Promise<LeadIntent> {
+  return apiFetch<LeadIntent>(`/leads/${id}/intent`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
 }

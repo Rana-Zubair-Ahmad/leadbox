@@ -67,6 +67,8 @@ export enum ActivityType {
   DEAL_CREATED = "deal.created",
   DEAL_WON = "deal.won",
   DEAL_LOST = "deal.lost",
+  LEAD_INTENT_SCORED = "lead.intent_scored",
+  LEAD_INTENT_CORRECTED = "lead.intent_corrected",
 }
 
 /** WhatsApp message direction. */
@@ -145,4 +147,22 @@ export enum AuditAction {
   LOGOUT = "logout",
   EXPORT = "export",
   IMPORT = "import",
+}
+
+/** How interested a lead is, judged from their conversation (AI intent scoring). */
+export enum IntentLabel {
+  HOT = "hot",
+  WARM = "warm",
+  COLD = "cold",
+  NOT_INTERESTED = "not_interested",
+}
+
+/** Who set a lead's intent label. */
+export enum IntentSource {
+  /** Large language model (Claude). */
+  AI = "ai",
+  /** Keyword rules baseline — used when no AI credentials are configured. */
+  RULES = "rules",
+  /** A human agent corrected the label. */
+  AGENT = "agent",
 }

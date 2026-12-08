@@ -161,6 +161,10 @@ docker compose -f infra/docker/docker-compose.dev.yml up --build
 
 See [docs/deployment/local-setup.md](docs/deployment/local-setup.md) for full instructions.
 
+**Requirements & status:** see [docs/requirements.md](docs/requirements.md) for every requirement marked done / partial / missing, plus the launch gap list.
+
+**AI lead intent scoring:** see [docs/ai/intent-scoring.md](docs/ai/intent-scoring.md) — Claude reads each WhatsApp conversation and labels the lead hot / warm / cold / not interested, with an eval set (`pnpm --filter @leadbox/api eval:intent`).
+
 **End-to-end QA:** follow [docs/testing/e2e-guide.md](docs/testing/e2e-guide.md) to test the complete product flow (auth → CRM → WhatsApp → analytics → billing → settings).
 
 ## Project Structure

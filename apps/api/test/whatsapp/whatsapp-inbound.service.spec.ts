@@ -1,5 +1,6 @@
 import { WhatsAppInboundService } from "../../src/modules/whatsapp/services/whatsapp-inbound.service";
 import { LeadActivityService } from "../../src/modules/leads/services/lead-activity.service";
+import { LeadScoringQueue } from "../../src/modules/ai/lead-scoring.queue";
 import {
   ActivityType,
   IntegrationProvider,
@@ -16,6 +17,7 @@ describe("WhatsAppInboundService", () => {
   const messageModel = { findOne: jest.fn(), create: jest.fn() };
   const settingsModel = { findOne: jest.fn() };
   const leadActivity = { record: jest.fn() } as unknown as LeadActivityService;
+  const leadScoring = { enqueue: jest.fn() } as unknown as LeadScoringQueue;
 
   const service = new WhatsAppInboundService(
     integrationModel as never,
@@ -23,6 +25,7 @@ describe("WhatsAppInboundService", () => {
     messageModel as never,
     settingsModel as never,
     leadActivity,
+    leadScoring,
   );
 
   beforeEach(() => jest.clearAllMocks());
@@ -92,6 +95,7 @@ describe("WhatsAppInboundService", () => {
     expect(leadActivity.record).toHaveBeenCalledWith(
       expect.objectContaining({ type: ActivityType.MESSAGE_RECEIVED }),
     );
+    expect(leadScoring.enqueue).toHaveBeenCalledWith(ORG_ID, "lead-1");
     expect(result._id).toBe("msg-1");
   });
 
@@ -109,5 +113,6 @@ describe("WhatsAppInboundService", () => {
 
     expect(result).toBe(existing);
     expect(leadModel.create).not.toHaveBeenCalled();
+    expect(leadScoring.enqueue).not.toHaveBeenCalled();
   });
 });

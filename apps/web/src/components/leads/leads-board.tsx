@@ -11,6 +11,11 @@ import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads"
 import { useAuthStore } from "@/stores/auth-store";
 import { usePermissions } from "@/hooks/use-permissions";
 
+/** Hottest leads first (who to call next); unscored leads keep their order at the bottom. */
+function sortByIntent(leads: LeadSummary[]): LeadSummary[] {
+  return [...leads].sort((a, b) => (b.intent?.score ?? -1) - (a.intent?.score ?? -1));
+}
+
 /** Kanban pipeline board for leads. */
 export function LeadsBoard() {
   const accessToken = useAuthStore((s) => s.accessToken);
@@ -98,7 +103,7 @@ export function LeadsBoard() {
               <span className="text-xs text-muted-foreground">{stage.leads.length}</span>
             </div>
             <div className="space-y-2 p-2">
-              {stage.leads.map((lead) => (
+              {sortByIntent(stage.leads).map((lead) => (
                 <div
                   key={lead.id}
                   draggable
@@ -107,6 +112,7 @@ export function LeadsBoard() {
                 >
                   <LeadCard
                     lead={lead}
+                    onIntentChanged={loadBoard}
                     onConvert={
                       !canConvert || lead.convertedCustomerId
                         ? undefined

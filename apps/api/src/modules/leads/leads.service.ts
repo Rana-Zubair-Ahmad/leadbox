@@ -465,6 +465,7 @@ function toLeadSummary(lead: LeadDocument, assignedToName?: string): LeadSummary
     convertedCustomerId: lead.convertedCustomerId?.toString(),
     convertedAt: lead.convertedAt?.toISOString(),
     createdAt: (lead as { createdAt?: Date }).createdAt?.toISOString() ?? new Date().toISOString(),
+    intent: lead.intent ?? undefined,
   };
 }
 

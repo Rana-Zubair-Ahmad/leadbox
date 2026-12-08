@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { HydratedDocument, Schema as MongooseSchema } from "mongoose";
-import { COLLECTIONS, LeadSource, LeadStatus, Priority } from "@leadbox/shared";
+import { COLLECTIONS, LeadIntent, LeadSource, LeadStatus, Priority } from "@leadbox/shared";
 import {
   Attachment,
   AttachmentSchema,
@@ -43,6 +43,8 @@ export class Lead {
   @Prop() lastContactedAt?: Date;
   @Prop() nextFollowUpAt?: Date;
   @Prop() notes?: string;
+  /** Latest interest judgement (AI, rules baseline, or agent correction). scoredAt is stored as an ISO string. */
+  @Prop({ type: MongooseSchema.Types.Mixed }) intent?: LeadIntent;
 }
 
 export const LeadSchema = SchemaFactory.createForClass(Lead);
@@ -57,6 +59,7 @@ addTenantIndexes(LeadSchema, [
   { nextFollowUpAt: 1 },
   { email: 1 },
   { phone: 1 },
+  { "intent.label": 1, "intent.score": -1 },
 ]);
 LeadSchema.index(
   { organizationId: 1, firstName: "text", lastName: "text", email: "text", phone: "text", company: "text" },

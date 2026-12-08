@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AiModule } from "../ai/ai.module";
 import { IntegrationsModule } from "../integrations/integrations.module";
 import { LeadsModule } from "../leads/leads.module";
 import { WhatsAppApiClient } from "./services/whatsapp-api.client";
@@ -7,7 +8,7 @@ import { WhatsAppController } from "./whatsapp.controller";
 import { WhatsAppService } from "./whatsapp.service";
 
 @Module({
-  imports: [IntegrationsModule, LeadsModule],
+  imports: [IntegrationsModule, LeadsModule, AiModule],
   controllers: [WhatsAppController],
   providers: [WhatsAppService, WhatsAppInboundService, WhatsAppApiClient],
   exports: [WhatsAppService],

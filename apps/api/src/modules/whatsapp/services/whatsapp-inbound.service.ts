@@ -12,6 +12,7 @@ import { Integration, IntegrationDocument } from "../../../database/schemas/inte
 import { Lead, LeadDocument } from "../../../database/schemas/lead.schema";
 import { WhatsAppMessage, WhatsAppMessageDocument } from "../../../database/schemas/whatsapp-message.schema";
 import { Settings } from "../../../database/schemas/settings.schema";
+import { LeadScoringQueue } from "../../ai/lead-scoring.queue";
 import { LeadActivityService } from "../../leads/services/lead-activity.service";
 import { normalizePhone } from "../utils/phone.util";
 
@@ -34,6 +35,7 @@ export class WhatsAppInboundService {
     @InjectModel(WhatsAppMessage.name) private readonly messageModel: Model<WhatsAppMessage>,
     @InjectModel(Settings.name) private readonly settingsModel: Model<Settings>,
     private readonly leadActivity: LeadActivityService,
+    private readonly leadScoring: LeadScoringQueue,
   ) {}
 
   async findOrganizationByPhoneNumberId(phoneNumberId: string): Promise<string | null> {
@@ -97,6 +99,9 @@ export class WhatsAppInboundService {
       { organizationId: input.organizationId, provider: IntegrationProvider.WHATSAPP },
       { lastSyncAt: new Date() },
     );
+
+    // Judge the lead's interest a few seconds later, once the burst of messages settles.
+    await this.leadScoring.enqueue(input.organizationId, lead._id.toString());
 
     return message;
   }

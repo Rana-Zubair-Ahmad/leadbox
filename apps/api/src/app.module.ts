@@ -25,6 +25,7 @@ import { AuditModule } from "./modules/audit/audit.module";
 import { JobsModule } from "./modules/jobs/jobs.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
 import { WhatsAppModule } from "./modules/whatsapp/whatsapp.module";
+import { AiModule } from "./modules/ai/ai.module";
 import jwtConfig from "./config/jwt.config";
 
 /** Monorepo root — .env lives next to package.json; API cwd is always apps/api. */
@@ -76,6 +77,7 @@ const monorepoRoot = resolve(process.cwd(), "../..");
     JobsModule,
     IntegrationsModule,
     WhatsAppModule,
+    AiModule,
   ],
 })
 export class AppModule {}

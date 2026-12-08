@@ -1,15 +1,18 @@
 "use client";
 
-import type { LeadSummary } from "@leadbox/shared";
+import { LeadSource, type LeadSummary } from "@leadbox/shared";
+import { IntentBadge } from "@/components/leads/intent-badge";
 
 interface LeadCardProps {
   lead: LeadSummary;
   onClick?: () => void;
   onConvert?: (lead: LeadSummary) => void;
+  /** Called after the lead's intent is re-scored or corrected. */
+  onIntentChanged?: () => void;
 }
 
 /** Compact lead card for Kanban columns. */
-export function LeadCard({ lead, onClick, onConvert }: LeadCardProps) {
+export function LeadCard({ lead, onClick, onConvert, onIntentChanged }: LeadCardProps) {
   const priorityColors: Record<string, string> = {
     urgent: "border-l-red-500",
     high: "border-l-orange-500",
@@ -38,6 +41,12 @@ export function LeadCard({ lead, onClick, onConvert }: LeadCardProps) {
           )}
         </div>
       </button>
+      <IntentBadge
+        leadId={lead.id}
+        intent={lead.intent}
+        canScore={lead.source === LeadSource.WHATSAPP || Boolean(lead.intent)}
+        onChanged={() => onIntentChanged?.()}
+      />
       {converted ? (
         <p className="mt-2 text-xs text-primary">Converted</p>
       ) : onConvert ? (

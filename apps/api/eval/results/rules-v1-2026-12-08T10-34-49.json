@@ -1,0 +1,743 @@
+[
+  {
+    "id": "h01",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "visit"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h02",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "roman_urdu",
+    "signals": [
+      "aa jaun",
+      "aa jaunga"
+    ],
+    "latencyMs": 1
+  },
+  {
+    "id": "h03",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "tomorrow"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h04",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "roman_urdu",
+    "signals": [
+      "token money"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h05",
+    "expected": "hot",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "h06",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "book",
+      "appointment",
+      "pay"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h07",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "roman_urdu",
+    "signals": [
+      "advance"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h08",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "today"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h09",
+    "expected": "hot",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 1
+  },
+  {
+    "id": "h10",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "tomorrow"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h11",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "roman_urdu",
+    "signals": [
+      "final"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h12",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "today"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h13",
+    "expected": "hot",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "h14",
+    "expected": "hot",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "advance",
+      "confirm"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "h15",
+    "expected": "hot",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w01",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "price",
+      "location"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w02",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "roman_urdu",
+    "signals": [
+      "details",
+      "detail",
+      "installment",
+      "qeemat"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w03",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "price",
+      "available"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w04",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "urdu",
+    "signals": [
+      "کتنے"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w05",
+    "expected": "warm",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w06",
+    "expected": "warm",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w07",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "interested"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w08",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "roman_urdu",
+    "signals": [
+      "options",
+      "kitna"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w09",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "cost",
+      "how much",
+      "detail"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w10",
+    "expected": "warm",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w11",
+    "expected": "warm",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w12",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "urdu",
+    "signals": [
+      "قسط"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w13",
+    "expected": "warm",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "w14",
+    "expected": "warm",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "roman_urdu",
+    "signals": [
+      "book"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "w15",
+    "expected": "warm",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "price"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "c01",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c02",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c03",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c04",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c05",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c06",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c07",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "other",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c08",
+    "expected": "cold",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "how much"
+    ],
+    "latencyMs": 1
+  },
+  {
+    "id": "c09",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c10",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c11",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c12",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c13",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "c14",
+    "expected": "cold",
+    "label": "warm",
+    "score": 58,
+    "reason": "Customer asked about price, details or availability.",
+    "nextAction": "Send the requested details and follow up in two days.",
+    "language": "english",
+    "signals": [
+      "price"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "c15",
+    "expected": "cold",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "n01",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "stop"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n02",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "roman_urdu",
+    "signals": [
+      "nahi chahiye"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n03",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "wrong number"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n04",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "urdu",
+    "signals": [
+      "غلط نمبر",
+      "میسج نہ کریں"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n05",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "already bought"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n06",
+    "expected": "not_interested",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "n07",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "spam"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n08",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "not interested"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n09",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "roman_urdu",
+    "signals": [
+      "interest nahi"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n10",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "roman_urdu",
+    "signals": [
+      "no thanks"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n11",
+    "expected": "not_interested",
+    "label": "not_interested",
+    "score": 5,
+    "reason": "Customer used decline or stop words.",
+    "nextAction": "Stop messaging and close the lead.",
+    "language": "english",
+    "signals": [
+      "unsubscribe"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n12",
+    "expected": "not_interested",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "n13",
+    "expected": "not_interested",
+    "label": "hot",
+    "score": 82,
+    "reason": "Customer used commitment words such as booking, visit or payment.",
+    "nextAction": "Call today to confirm the next step.",
+    "language": "english",
+    "signals": [
+      "visit"
+    ],
+    "latencyMs": 0
+  },
+  {
+    "id": "n14",
+    "expected": "not_interested",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "roman_urdu",
+    "signals": [],
+    "latencyMs": 0
+  },
+  {
+    "id": "n15",
+    "expected": "not_interested",
+    "label": "cold",
+    "score": 28,
+    "reason": "No clear interest keywords in the customer's recent messages.",
+    "nextAction": "Send one follow-up; drop if there is no reply.",
+    "language": "english",
+    "signals": [],
+    "latencyMs": 0
+  }
+]

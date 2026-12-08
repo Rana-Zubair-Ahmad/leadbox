@@ -109,6 +109,8 @@ export class LeadSummaryDto implements LeadSummary {
   @ApiPropertyOptional() convertedCustomerId?: string;
   @ApiPropertyOptional() convertedAt?: string;
   @ApiProperty() createdAt!: string;
+  @ApiPropertyOptional({ description: "AI / agent interest judgement from the conversation" })
+  intent?: LeadSummary["intent"];
 }
 
 export class LeadListResponseDto implements LeadListResponse {
