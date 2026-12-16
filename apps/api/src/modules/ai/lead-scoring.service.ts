@@ -10,6 +10,7 @@ import {
 } from "@leadbox/shared";
 import { Lead } from "../../database/schemas/lead.schema";
 import { WhatsAppMessage } from "../../database/schemas/whatsapp-message.schema";
+import { LeadExtraction } from "../../database/schemas/lead-extraction.schema";
 import { LeadActivityService } from "../leads/services/lead-activity.service";
 import { INTENT_CLASSIFIER } from "./ai.constants";
 import { ConversationMessage, IntentClassifier, SCORE_BANDS } from "./intent/intent.types";
@@ -23,6 +24,7 @@ export class LeadScoringService {
   constructor(
     @InjectModel(Lead.name) private readonly leadModel: Model<Lead>,
     @InjectModel(WhatsAppMessage.name) private readonly messageModel: Model<WhatsAppMessage>,
+    @InjectModel(LeadExtraction.name) private readonly extractionModel: Model<LeadExtraction>,
     @Inject(INTENT_CLASSIFIER) private readonly classifier: IntentClassifier | null,
     private readonly leadActivity: LeadActivityService,
   ) {}
@@ -31,7 +33,7 @@ export class LeadScoringService {
     return this.classifier !== null;
   }
 
-  /** Loads the lead's conversation, classifies it, and stores the result on the lead. */
+  /** Loads the lead's conversation (WhatsApp, or a pasted chat), classifies it, and stores the result. */
   async scoreLead(organizationId: string, leadId: string): Promise<LeadIntent> {
     if (!this.classifier) {
       throw new ServiceUnavailableException("Lead intent scoring is turned off");
@@ -134,9 +136,20 @@ export class LeadScoringService {
       .limit(MAX_MESSAGES)
       .select("direction body")
       .lean();
-    return docs.reverse().map((m) => ({
-      role: m.direction === MessageDirection.INBOUND ? "customer" : "agent",
-      text: m.body,
-    }));
+    if (docs.length > 0) {
+      return docs.reverse().map((m) => ({
+        role: m.direction === MessageDirection.INBOUND ? "customer" : "agent",
+        text: m.body,
+      }));
+    }
+    // Leads created from a pasted chat have no WhatsApp messages: use the latest pasted chat.
+    const extraction = await this.extractionModel
+      .findOne({ organizationId, leadId })
+      .sort({ createdAt: -1 })
+      .select("messages")
+      .lean();
+    return (extraction?.messages ?? [])
+      .slice(-MAX_MESSAGES)
+      .map((m) => ({ role: m.role, text: m.text }));
   }
 }

@@ -6,6 +6,7 @@ import { CanAccess } from "@/components/auth/can-access";
 import { Button } from "@/components/ui/button";
 import { LeadCard } from "@/components/leads/lead-card";
 import { CreateLeadDialog } from "@/components/leads/create-lead-dialog";
+import { ExtractChatDialog } from "@/components/leads/extract-chat-dialog";
 import { ConvertLeadDialog } from "@/components/leads/convert-lead-dialog";
 import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
 import { useAuthStore } from "@/stores/auth-store";
@@ -25,6 +26,7 @@ export function LeadsBoard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showExtract, setShowExtract] = useState(false);
   const [convertingLead, setConvertingLead] = useState<LeadSummary | null>(null);
   const [draggingLead, setDraggingLead] = useState<LeadSummary | null>(null);
 
@@ -83,7 +85,12 @@ export function LeadsBoard() {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">{board.pipeline.name}</h3>
         <CanAccess permission="leads:write">
-          <Button onClick={() => setShowCreate(true)}>New lead</Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => setShowExtract(true)}>
+              ✨ Extract from chat
+            </Button>
+            <Button onClick={() => setShowCreate(true)}>New lead</Button>
+          </div>
         </CanAccess>
       </div>
 
@@ -125,6 +132,10 @@ export function LeadsBoard() {
           </div>
         ))}
       </div>
+
+      {showExtract && (
+        <ExtractChatDialog onSaved={loadBoard} onClose={() => setShowExtract(false)} />
+      )}
 
       {showCreate && (
         <CreateLeadDialog onCreated={loadBoard} onClose={() => setShowCreate(false)} />

@@ -24,6 +24,11 @@ export function parsePrediction(raw: string): IntentPrediction {
   } catch {
     throw new IntentClassificationError("Model output is not valid JSON", "invalid_output");
   }
+  return parsePredictionObject(data);
+}
+
+/** Validates an already-parsed answer object (also used by the lead extractor). */
+export function parsePredictionObject(data: unknown): IntentPrediction {
   if (!data || typeof data !== "object") {
     throw new IntentClassificationError("Model output is not an object", "invalid_output");
   }

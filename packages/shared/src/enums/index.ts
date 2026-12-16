@@ -69,6 +69,7 @@ export enum ActivityType {
   DEAL_LOST = "deal.lost",
   LEAD_INTENT_SCORED = "lead.intent_scored",
   LEAD_INTENT_CORRECTED = "lead.intent_corrected",
+  LEAD_CHAT_EXTRACTED = "lead.chat_extracted",
 }
 
 /** WhatsApp message direction. */

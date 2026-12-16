@@ -11,3 +11,6 @@ export const INTENT_CLASSIFIER = Symbol("INTENT_CLASSIFIER");
  *  - off: no automatic scoring
  */
 export type IntentProviderSetting = "auto" | "anthropic" | "rules" | "off";
+
+/** Nest injection token for the active LeadExtractor (follows AI_INTENT_PROVIDER). */
+export const LEAD_EXTRACTOR = Symbol("LEAD_EXTRACTOR");

@@ -1,30 +1,51 @@
 import { Logger, Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { INTENT_CLASSIFIER, IntentProviderSetting } from "./ai.constants";
+import { INTENT_CLASSIFIER, IntentProviderSetting, LEAD_EXTRACTOR } from "./ai.constants";
+import { ClaudeLeadExtractor } from "./extract/claude-lead.extractor";
+import { LeadExtractor } from "./extract/extraction.types";
+import { RulesLeadExtractor } from "./extract/rules-lead.extractor";
 import { ClaudeIntentClassifier, DEFAULT_INTENT_MODEL } from "./intent/claude-intent.classifier";
 import { IntentClassifier } from "./intent/intent.types";
 import { RulesIntentClassifier } from "./intent/rules-intent.classifier";
 
-const logger = new Logger("IntentClassifier");
+const logger = new Logger("AiProvider");
 
-/** Picks the classifier once at startup from configuration. Null means scoring is off. */
+/** Which engine AI_INTENT_PROVIDER resolves to: Claude, keyword rules, or off. */
+export function resolveAiEngine(config: ConfigService): { engine: "anthropic" | "rules" | "off"; model: string } {
+  const setting = config.get<IntentProviderSetting>("AI_INTENT_PROVIDER", "auto");
+  const hasKey = Boolean(config.get("ANTHROPIC_API_KEY") || config.get("ANTHROPIC_AUTH_TOKEN"));
+  const model = config.get<string>("AI_INTENT_MODEL", DEFAULT_INTENT_MODEL);
+  if (setting === "off") return { engine: "off", model };
+  if (setting === "anthropic" || (setting === "auto" && hasKey)) return { engine: "anthropic", model };
+  return { engine: "rules", model };
+}
+
+/** Picks the intent classifier once at startup from configuration. Null means scoring is off. */
 export const intentClassifierProvider: Provider = {
   provide: INTENT_CLASSIFIER,
   inject: [ConfigService],
   useFactory: (config: ConfigService): IntentClassifier | null => {
-    const setting = config.get<IntentProviderSetting>("AI_INTENT_PROVIDER", "auto");
-    const hasKey = Boolean(config.get("ANTHROPIC_API_KEY") || config.get("ANTHROPIC_AUTH_TOKEN"));
-
-    if (setting === "off") {
+    const { engine, model } = resolveAiEngine(config);
+    if (engine === "off") {
       logger.log("Lead intent scoring is off (AI_INTENT_PROVIDER=off)");
       return null;
     }
-    if (setting === "anthropic" || (setting === "auto" && hasKey)) {
-      const model = config.get<string>("AI_INTENT_MODEL", DEFAULT_INTENT_MODEL);
+    if (engine === "anthropic") {
       logger.log(`Lead intent scoring with Claude (${model})`);
       return new ClaudeIntentClassifier({ model });
     }
     logger.log("Lead intent scoring with keyword rules (set ANTHROPIC_API_KEY to use Claude)");
     return new RulesIntentClassifier();
+  },
+};
+
+/** Picks the chat extractor the same way. Null means the extractor is off. */
+export const leadExtractorProvider: Provider = {
+  provide: LEAD_EXTRACTOR,
+  inject: [ConfigService],
+  useFactory: (config: ConfigService): LeadExtractor | null => {
+    const { engine, model } = resolveAiEngine(config);
+    if (engine === "off") return null;
+    return engine === "anthropic" ? new ClaudeLeadExtractor({ model }) : new RulesLeadExtractor();
   },
 };

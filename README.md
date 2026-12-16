@@ -36,7 +36,7 @@ flowchart LR
 |---|---|
 | **Leads** | CRUD, Kanban pipeline with drag and drop, assignment, notes, activity timeline, attachments |
 | **WhatsApp** | Meta Cloud API webhook, auto lead capture, shared inbox, replies, templates, dev simulator |
-| **AI** | Claude classifies each conversation's intent with a score, reason and next step, plus agent corrections and an eval set |
+| **AI** | Claude classifies each conversation's intent with a score, reason and next step, plus agent corrections and an eval set. **Lead extractor:** paste any WhatsApp chat and get name, phone, budget, requirement and hot/warm/cold as JSON, saved as a lead |
 | **Sales** | Customers & contacts, lead conversion, deals pipeline, won/lost tracking |
 | **Follow-up** | Tasks, reminders (BullMQ), in-app notifications |
 | **Insights** | KPIs, funnels, conversion rates, source and lost-reason breakdowns, 30-day trends |
@@ -103,7 +103,7 @@ flowchart TB
     end
 
     subgraph Data
-        DB[("🍃 MongoDB<br/>24 collections")]
+        DB[("🍃 MongoDB<br/>25 collections")]
         R[("🟥 Redis<br/>tokens · queues")]
     end
 
@@ -211,11 +211,43 @@ pnpm eval:intent --provider claude   # Claude (needs ANTHROPIC_API_KEY, billed)
 
 📖 Full write-up with design decisions and results: **[docs/ai/intent-scoring.md](docs/ai/intent-scoring.md)**
 
+### Lead extractor: paste a chat, get a lead
+
+For chats that happen on an agent's own phone. Leads → **✨ Extract from chat**, or call the API:
+
+```bash
+curl -X POST http://localhost:3001/api/v1/leads/extract \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"chat":"12/08/2026, 10:21 pm - +92 333 1112222: Mera naam Bilal hai, 10 marla chahiye, budget 1.5 crore tak. Kal visit kar sakte hain?"}'
+```
+
+```json
+{
+  "name": "Bilal", "phone": "+923331112222",
+  "budget": { "min": null, "max": 15000000, "currency": "PKR", "text": "1.5 crore tak" },
+  "requirement": "10 marla plot", "location": null, "timeline": "tomorrow",
+  "intent": { "label": "hot", "score": 86, "reason": "…", "nextAction": "…" }
+}
+```
+
+```mermaid
+flowchart LR
+    A["📋 Pasted chat"] --> B["Parser<br/>Android · iPhone · plain"]
+    B --> C["Phone/email<br/>regex, stays local"]
+    B --> D["Claude<br/>name · budget · need · intent"]
+    C & D --> E{"Same phone?"}
+    E -->|yes| F["Update lead"]
+    E -->|no| G["New lead"]
+    F & G --> H[("lead_extractions")]
+```
+
+The chat parser runs in the browser too, so you confirm who the customer is before anything is sent. Without an API key a regex and keyword extractor is used instead. 📖 **[docs/ai/lead-extractor.md](docs/ai/lead-extractor.md)**
+
 ---
 
 ## 🗃 Data model (core)
 
-All tenant documents carry `organizationId` and are indexed by it. See [docs/database/overview.md](docs/database/overview.md) for all 24 collections.
+All tenant documents carry `organizationId` and are indexed by it. See [docs/database/overview.md](docs/database/overview.md) for all 25 collections.
 
 ```mermaid
 erDiagram
@@ -426,6 +458,7 @@ A lead is created (or matched by phone), the message shows in the inbox, and the
 | Leads | [docs/leads/overview.md](docs/leads/overview.md) |
 | WhatsApp | [docs/whatsapp/overview.md](docs/whatsapp/overview.md) |
 | **AI lead scoring** | [docs/ai/intent-scoring.md](docs/ai/intent-scoring.md) |
+| **AI lead extractor** | [docs/ai/lead-extractor.md](docs/ai/lead-extractor.md) |
 | Customers · Deals · Tasks | [customers](docs/customers/overview.md) · [deals](docs/deals/overview.md) · [tasks](docs/tasks/overview.md) |
 | Analytics · Billing | [analytics](docs/analytics/overview.md) · [billing](docs/billing/overview.md) |
 | Templates, attachments, audit, jobs | [docs/platform/overview.md](docs/platform/overview.md) |
@@ -445,7 +478,7 @@ timeline
     CRM core : M5 Orgs & teams : M6 Leads & pipeline : M7 WhatsApp : M8 Customers : M9 Deals
     Operations : M10 Tasks & reminders : M11 Analytics : M12 Billing
     Platform : M13 Templates : M14 Attachments : M15 Audit log : M16 Jobs & email : M17 Production deploy
-    AI : Lead intent scoring : Eval set & baseline
+    AI : Lead intent scoring : Eval set & baseline : Chat lead extractor
 ```
 
 **Next up** (from [docs/requirements.md](docs/requirements.md)): lead detail page, real email delivery, forgot-password UI, website form capture, payments, rate limiting, backups, S3 storage, real-time updates, and a Claude eval run on real conversations.

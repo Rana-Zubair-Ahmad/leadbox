@@ -41,7 +41,7 @@ companies (tenants) on one platform.
 |------|:----:|:-------:|:-------:|
 | Accounts & security | 7 | 1 | 1 |
 | Lead management | 4 | 5 | 0 |
-| Lead capture channels | 1 | 1 | 3 |
+| Lead capture channels | 2 | 1 | 3 |
 | WhatsApp | 4 | 1 | 1 |
 | Customers & deals | 7 | 0 | 0 |
 | Tasks & notifications | 4 | 1 | 1 |
@@ -49,16 +49,17 @@ companies (tenants) on one platform.
 | Billing | 3 | 0 | 1 |
 | Settings & admin | 6 | 0 | 0 |
 | Platform & non-functional | 6 | 3 | 6 |
-| **Total (71)** | **45** | **12** | **14** |
+| AI | 1 | 1 | 0 |
+| **Total (74)** | **47** | **13** | **14** |
 
 | Priority | ✅ Done | 🟡 Partial | ❌ Missing |
 |----------|:----:|:-------:|:-------:|
 | P0 (43) | 31 | 7 | 5 |
-| P1 (23) | 14 | 5 | 4 |
+| P1 (26) | 16 | 6 | 4 |
 | P2 (5) | 0 | 0 | 5 |
 
-**Overall: the core CRM flow works. 45 of 71 requirements are fully done
-(~70% counting partials as half). 12 of the 43 must-haves (P0) are not finished.**
+**Overall: the core CRM flow works. 47 of 74 requirements are fully done
+(~72% counting partials as half). 12 of the 43 must-haves (P0) are not finished.**
 
 ---
 
@@ -101,6 +102,7 @@ companies (tenants) on one platform.
 | CAP-3 | **Facebook / Instagram** lead ads or messages create leads | P1 | ❌ | Source labels only |
 | CAP-4 | Import leads from CSV / Excel | P1 | ❌ | |
 | CAP-5 | Manual entry with source tagging | P0 | 🟡 | Create works; source picker limited in UI |
+| CAP-6 | **Paste a WhatsApp chat** → name, phone, budget, requirement and interest extracted and saved as a lead | P1 | ✅ | `POST /leads/extract` + "Extract from chat" on the board; see [docs/ai/lead-extractor.md](ai/lead-extractor.md) |
 
 ### 3.4 WhatsApp
 
@@ -164,6 +166,13 @@ companies (tenants) on one platform.
 | SET-4 | Users: list, edit, deactivate, invite (within seat limit) | P0 | ✅ | |
 | SET-5 | Custom roles | P1 | ✅ | |
 | SET-6 | Audit log viewer | P1 | ✅ | |
+
+### 3.10 AI
+
+| ID | Requirement | Pri | Status | Notes |
+|----|-------------|-----|--------|-------|
+| AI-1 | Judge each lead's interest (hot / warm / cold / not interested) from its conversation, with reason and next step; agents can correct it | P1 | ✅ | Claude or keyword fallback; see [docs/ai/intent-scoring.md](ai/intent-scoring.md) |
+| AI-2 | AI accuracy measured on a labelled eval set | P1 | 🟡 | Eval set and runner exist; only the keyword baseline has been run (71.7%); Claude run and real chats pending |
 
 ---
 

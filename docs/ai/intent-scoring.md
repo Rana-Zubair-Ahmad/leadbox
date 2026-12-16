@@ -8,6 +8,8 @@ on the leads board (hottest first) and can correct it with one click.
 This page explains how it works and **why** each decision was made, so it can be
 read as a learning guide as well as documentation.
 
+> **See also:** [AI Lead Extractor](lead-extractor.md): paste any WhatsApp chat and get the name, budget, requirement and interest as JSON, saved as a lead.
+
 ---
 
 ## 1. How it works

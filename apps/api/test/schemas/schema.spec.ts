@@ -8,8 +8,8 @@ import { SCHEMA_REGISTRATIONS } from "../../src/database/schemas";
 import { isPathRequired } from "../../src/database/schemas/common/schema.helpers";
 
 describe("LeadBox MongoDB Schemas", () => {
-  it("registers all 24 entity schemas", () => {
-    expect(SCHEMA_REGISTRATIONS).toHaveLength(24);
+  it("registers all 25 entity schemas", () => {
+    expect(SCHEMA_REGISTRATIONS).toHaveLength(25);
   });
 
   describe("multi-tenancy", () => {

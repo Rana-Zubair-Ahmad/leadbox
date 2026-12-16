@@ -22,6 +22,7 @@ export * from "./integration.schema";
 export * from "./subscription.schema";
 export * from "./billing.schema";
 export * from "./settings.schema";
+export * from "./lead-extraction.schema";
 
 import { Organization, OrganizationSchema } from "./organization.schema";
 import { User, UserSchema } from "./user.schema";
@@ -47,6 +48,7 @@ import { Integration, IntegrationSchema } from "./integration.schema";
 import { Subscription, SubscriptionSchema } from "./subscription.schema";
 import { Billing, BillingSchema } from "./billing.schema";
 import { Settings, SettingsSchema } from "./settings.schema";
+import { LeadExtraction, LeadExtractionSchema } from "./lead-extraction.schema";
 
 /** All Mongoose model registrations — import this array in SchemasModule. */
 export const SCHEMA_REGISTRATIONS = [
@@ -74,4 +76,5 @@ export const SCHEMA_REGISTRATIONS = [
   { name: Subscription.name, schema: SubscriptionSchema },
   { name: Billing.name, schema: BillingSchema },
   { name: Settings.name, schema: SettingsSchema },
+  { name: LeadExtraction.name, schema: LeadExtractionSchema },
 ] as const;

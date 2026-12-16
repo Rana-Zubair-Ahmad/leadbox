@@ -29,6 +29,7 @@ function chain<T>(value: T): QueryChain {
 describe("LeadScoringService", () => {
   const leadModel = { findOne: jest.fn(), updateOne: jest.fn() };
   const messageModel = { find: jest.fn() };
+  const extractionModel = { findOne: jest.fn() };
   const leadActivity = { record: jest.fn() } as unknown as LeadActivityService;
   const classifier: IntentClassifier = {
     name: "claude-opus-5-5",
@@ -46,7 +47,7 @@ describe("LeadScoringService", () => {
       promptVersion: "intent-v1",
     }),
   };
-  const service = new LeadScoringService(leadModel as never, messageModel as never, classifier, leadActivity);
+  const service = new LeadScoringService(leadModel as never, messageModel as never, extractionModel as never, classifier, leadActivity);
 
   beforeEach(() => jest.clearAllMocks());
 
@@ -106,8 +107,22 @@ describe("LeadScoringService", () => {
     );
   });
 
+  it("falls back to the latest pasted chat when the lead has no WhatsApp messages", async () => {
+    leadModel.findOne.mockReturnValue(chain({ _id: LEAD }));
+    messageModel.find.mockReturnValue(chain([]));
+    extractionModel.findOne.mockReturnValue(
+      chain({ messages: [{ role: "customer", sender: "Bilal", text: "Budget 50 lakh, can I visit?" }] }),
+    );
+    leadModel.updateOne.mockResolvedValue({});
+
+    await service.scoreLead(ORG, LEAD);
+
+    expect(extractionModel.findOne).toHaveBeenCalledWith({ organizationId: ORG, leadId: LEAD });
+    expect(classifier.classify).toHaveBeenCalledWith([{ role: "customer", text: "Budget 50 lakh, can I visit?" }]);
+  });
+
   it("reports scoring as disabled when no classifier is configured", () => {
-    const off = new LeadScoringService(leadModel as never, messageModel as never, null, leadActivity);
+    const off = new LeadScoringService(leadModel as never, messageModel as never, extractionModel as never, null, leadActivity);
     expect(off.enabled).toBe(false);
     return expect(off.scoreLead(ORG, LEAD)).rejects.toThrow(/turned off/);
   });

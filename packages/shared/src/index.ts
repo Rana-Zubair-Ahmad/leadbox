@@ -14,6 +14,7 @@ export * from "./types/template-management";
 export * from "./types/audit-management";
 export * from "./permissions";
 export * from "./roles";
+export * from "./whatsapp-chat";
 
 /** Service health status used by the API health endpoint and frontend status display. */
 export type ServiceStatus = "up" | "down";
@@ -68,4 +69,5 @@ export const COLLECTIONS = {
   SUBSCRIPTIONS: "subscriptions",
   BILLING: "billing",
   SETTINGS: "settings",
+  LEAD_EXTRACTIONS: "lead_extractions",
 } as const;

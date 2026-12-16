@@ -1,5 +1,7 @@
 import type {
   ActivitySummary,
+  ExtractLeadPayload,
+  LeadExtractionResult,
   LeadIntent,
   UpdateLeadIntentPayload,
   LeadListResponse,
@@ -119,6 +121,17 @@ export function updateLeadIntent(
 ): Promise<LeadIntent> {
   return apiFetch<LeadIntent>(`/leads/${id}/intent`, accessToken, {
     method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+/** Paste a WhatsApp chat → name, budget, requirement and intent, saved as a lead (unless save is false). */
+export function extractLeadFromChat(
+  accessToken: string,
+  data: ExtractLeadPayload,
+): Promise<LeadExtractionResult> {
+  return apiFetch<LeadExtractionResult>("/leads/extract", accessToken, {
+    method: "POST",
     body: JSON.stringify(data),
   });
 }
