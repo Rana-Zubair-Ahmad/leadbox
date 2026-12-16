@@ -36,7 +36,7 @@ flowchart LR
 |---|---|
 | **Leads** | CRUD, Kanban pipeline with drag and drop, assignment, notes, activity timeline, attachments |
 | **WhatsApp** | Meta Cloud API webhook, auto lead capture, shared inbox, replies, templates, dev simulator |
-| **AI** | Claude classifies each conversation's intent with a score, reason and next step, plus agent corrections and an eval set. **Lead extractor:** paste any WhatsApp chat and get name, phone, budget, requirement and hot/warm/cold as JSON, saved as a lead |
+| **AI** | Claude classifies each conversation's intent with a score, reason and next step, plus agent corrections and an eval set. **Lead extractor:** paste any WhatsApp chat and get name, phone, budget, requirement and hot/warm/cold as JSON, saved as a lead. **Assistant:** ask in chat ("mark Bilal as contacted", "remind me to call him tomorrow") and Claude does it with tools |
 | **Sales** | Customers & contacts, lead conversion, deals pipeline, won/lost tracking |
 | **Follow-up** | Tasks, reminders (BullMQ), in-app notifications |
 | **Insights** | KPIs, funnels, conversion rates, source and lost-reason breakdowns, 30-day trends |
@@ -243,6 +243,27 @@ flowchart LR
 
 The chat parser runs in the browser too, so you confirm who the customer is before anything is sent. Without an API key a regex and keyword extractor is used instead. 📖 **[docs/ai/lead-extractor.md](docs/ai/lead-extractor.md)**
 
+### AI assistant: ask the chat to do things
+
+The **✨ Ask AI** button opens a chat where Claude uses three tools on your data, with your role's permissions:
+
+| Tool | Example request |
+|---|---|
+| `search_leads` | "Show my hot leads" · "find 0333 1112222" |
+| `update_lead_status` | "Mark Bilal as contacted" (the card moves to that stage) |
+| `create_follow_up_task` | "Remind me to call Bilal tomorrow at 11" |
+
+```mermaid
+flowchart LR
+    U["💬 Agent message"] --> L{"Claude<br/>tool loop"}
+    L -->|tool_use| T["Toolbox<br/>org scope · permission · validation"]
+    T --> DB[("MongoDB")]
+    T -->|tool_result| L
+    L -->|answer| R["Reply + list of changes"]
+```
+
+Manual tool-use loop, max 8 model calls and 10 changes per message, every change logged on the lead's timeline. 📖 **[docs/ai/assistant.md](docs/ai/assistant.md)**
+
 ---
 
 ## 🗃 Data model (core)
@@ -382,7 +403,8 @@ Copy `.env.example` to `.env`. The most important variables:
 | `EMAIL_PROVIDER` | `console` | `console` logs emails; `smtp` sends them |
 | `SEED_DATABASE` | `false` | Create demo data on start |
 | `AI_INTENT_PROVIDER` | `auto` | `auto` · `anthropic` · `rules` · `off` |
-| `ANTHROPIC_API_KEY` | — | Enables Claude scoring |
+| `ANTHROPIC_API_KEY` | — | Enables Claude scoring, the extractor and the assistant |
+| `AI_ASSISTANT_MODEL` | `AI_INTENT_MODEL` | Model for the chat assistant |
 | `AI_INTENT_DEBOUNCE_MS` | `15000` | Wait after the last message before scoring |
 
 ---
@@ -459,6 +481,7 @@ A lead is created (or matched by phone), the message shows in the inbox, and the
 | WhatsApp | [docs/whatsapp/overview.md](docs/whatsapp/overview.md) |
 | **AI lead scoring** | [docs/ai/intent-scoring.md](docs/ai/intent-scoring.md) |
 | **AI lead extractor** | [docs/ai/lead-extractor.md](docs/ai/lead-extractor.md) |
+| **AI assistant (tools)** | [docs/ai/assistant.md](docs/ai/assistant.md) |
 | Customers · Deals · Tasks | [customers](docs/customers/overview.md) · [deals](docs/deals/overview.md) · [tasks](docs/tasks/overview.md) |
 | Analytics · Billing | [analytics](docs/analytics/overview.md) · [billing](docs/billing/overview.md) |
 | Templates, attachments, audit, jobs | [docs/platform/overview.md](docs/platform/overview.md) |
@@ -478,7 +501,7 @@ timeline
     CRM core : M5 Orgs & teams : M6 Leads & pipeline : M7 WhatsApp : M8 Customers : M9 Deals
     Operations : M10 Tasks & reminders : M11 Analytics : M12 Billing
     Platform : M13 Templates : M14 Attachments : M15 Audit log : M16 Jobs & email : M17 Production deploy
-    AI : Lead intent scoring : Eval set & baseline : Chat lead extractor
+    AI : Lead intent scoring : Eval set & baseline : Chat lead extractor : Assistant with tools
 ```
 
 **Next up** (from [docs/requirements.md](docs/requirements.md)): lead detail page, real email delivery, forgot-password UI, website form capture, payments, rate limiting, backups, S3 storage, real-time updates, and a Claude eval run on real conversations.

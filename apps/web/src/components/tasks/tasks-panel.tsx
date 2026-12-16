@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useDataChanged } from "@/hooks/use-data-changed";
 import type { TaskSummary } from "@leadbox/shared";
 import { TaskStatus } from "@leadbox/shared";
 import { CanAccess } from "@/components/auth/can-access";
@@ -21,9 +22,9 @@ export function TasksPanel({ filter = "open", onChanged }: TasksPanelProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (quiet = false) => {
     if (!accessToken) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const params: Record<string, string> = {};
@@ -41,6 +42,11 @@ export function TasksPanel({ filter = "open", onChanged }: TasksPanelProps) {
   useEffect(() => {
     load();
   }, [load]);
+
+  // The AI assistant created a task: refresh the list in place.
+  useDataChanged(() => {
+    void load(true);
+  });
 
   const handleComplete = async (id: string) => {
     if (!accessToken) return;

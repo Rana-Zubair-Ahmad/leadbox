@@ -14,3 +14,7 @@ export type IntentProviderSetting = "auto" | "anthropic" | "rules" | "off";
 
 /** Nest injection token for the active LeadExtractor (follows AI_INTENT_PROVIDER). */
 export const LEAD_EXTRACTOR = Symbol("LEAD_EXTRACTOR");
+
+/** Nest injection tokens for the assistant's Claude client (null when not configured) and model id. */
+export const ASSISTANT_CLIENT = Symbol("ASSISTANT_CLIENT");
+export const ASSISTANT_MODEL = Symbol("ASSISTANT_MODEL");

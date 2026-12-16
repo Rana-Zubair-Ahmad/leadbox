@@ -49,17 +49,17 @@ companies (tenants) on one platform.
 | Billing | 3 | 0 | 1 |
 | Settings & admin | 6 | 0 | 0 |
 | Platform & non-functional | 6 | 3 | 6 |
-| AI | 1 | 1 | 0 |
-| **Total (74)** | **47** | **13** | **14** |
+| AI | 2 | 1 | 0 |
+| **Total (75)** | **48** | **13** | **14** |
 
 | Priority | ✅ Done | 🟡 Partial | ❌ Missing |
 |----------|:----:|:-------:|:-------:|
 | P0 (43) | 31 | 7 | 5 |
-| P1 (26) | 16 | 6 | 4 |
+| P1 (27) | 17 | 6 | 4 |
 | P2 (5) | 0 | 0 | 5 |
 
-**Overall: the core CRM flow works. 47 of 74 requirements are fully done
-(~72% counting partials as half). 12 of the 43 must-haves (P0) are not finished.**
+**Overall: the core CRM flow works. 48 of 75 requirements are fully done
+(~73% counting partials as half). 12 of the 43 must-haves (P0) are not finished.**
 
 ---
 
@@ -173,6 +173,7 @@ companies (tenants) on one platform.
 |----|-------------|-----|--------|-------|
 | AI-1 | Judge each lead's interest (hot / warm / cold / not interested) from its conversation, with reason and next step; agents can correct it | P1 | ✅ | Claude or keyword fallback; see [docs/ai/intent-scoring.md](ai/intent-scoring.md) |
 | AI-2 | AI accuracy measured on a labelled eval set | P1 | 🟡 | Eval set and runner exist; only the keyword baseline has been run (71.7%); Claude run and real chats pending |
+| AI-3 | Agents can ask an in-app assistant to find leads, change status and schedule follow-ups in plain language | P1 | ✅ | Claude tool use with per-tool permissions; see [docs/ai/assistant.md](ai/assistant.md). Tested with a mocked client only |
 
 ---
 

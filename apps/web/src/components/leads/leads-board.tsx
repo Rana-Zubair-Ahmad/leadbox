@@ -11,6 +11,7 @@ import { ConvertLeadDialog } from "@/components/leads/convert-lead-dialog";
 import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
 import { useAuthStore } from "@/stores/auth-store";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useDataChanged } from "@/hooks/use-data-changed";
 
 /** Hottest leads first (who to call next); unscored leads keep their order at the bottom. */
 function sortByIntent(leads: LeadSummary[]): LeadSummary[] {
@@ -30,9 +31,10 @@ export function LeadsBoard() {
   const [convertingLead, setConvertingLead] = useState<LeadSummary | null>(null);
   const [draggingLead, setDraggingLead] = useState<LeadSummary | null>(null);
 
-  const loadBoard = useCallback(async () => {
+  /** quiet: refetch without the loading state, so open dialogs on the board stay mounted. */
+  const loadBoard = useCallback(async (quiet = false) => {
     if (!accessToken) return;
-    setLoading(true);
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const pipelines = await listPipelines(accessToken);
@@ -53,6 +55,11 @@ export function LeadsBoard() {
   useEffect(() => {
     loadBoard();
   }, [loadBoard]);
+
+  // The AI assistant changed a lead's status: refresh the cards in place.
+  useDataChanged(() => {
+    void loadBoard(true);
+  });
 
   const handleDrop = async (stageId: string) => {
     if (!accessToken || !draggingLead || draggingLead.stageId === stageId) {

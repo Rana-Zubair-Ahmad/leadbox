@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { DashboardSidebar, navItems } from "./dashboard-sidebar";
 
 /** Responsive dashboard shell: fixed sidebar on md+, slide-out drawer on mobile. */
@@ -71,6 +72,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </header>
         <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
       </div>
+
+      <AssistantPanel />
     </div>
   );
 }

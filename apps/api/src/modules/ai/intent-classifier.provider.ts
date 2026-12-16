@@ -1,6 +1,13 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { Logger, Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { INTENT_CLASSIFIER, IntentProviderSetting, LEAD_EXTRACTOR } from "./ai.constants";
+import {
+  ASSISTANT_CLIENT,
+  ASSISTANT_MODEL,
+  INTENT_CLASSIFIER,
+  IntentProviderSetting,
+  LEAD_EXTRACTOR,
+} from "./ai.constants";
 import { ClaudeLeadExtractor } from "./extract/claude-lead.extractor";
 import { LeadExtractor } from "./extract/extraction.types";
 import { RulesLeadExtractor } from "./extract/rules-lead.extractor";
@@ -48,4 +55,30 @@ export const leadExtractorProvider: Provider = {
     if (engine === "off") return null;
     return engine === "anthropic" ? new ClaudeLeadExtractor({ model }) : new RulesLeadExtractor();
   },
+};
+
+/** The assistant has no rules fallback: it gets a Claude client only when the engine is Claude. */
+export const assistantClientProvider: Provider = {
+  provide: ASSISTANT_CLIENT,
+  inject: [ConfigService],
+  useFactory: (config: ConfigService): Anthropic | null => {
+    if (resolveAiEngine(config).engine !== "anthropic") {
+      logger.log("AI assistant is off (needs ANTHROPIC_API_KEY or AI_INTENT_PROVIDER=anthropic)");
+      return null;
+    }
+    try {
+      return new Anthropic();
+    } catch (err) {
+      logger.warn(`AI assistant is off: ${(err as Error).message}`);
+      return null;
+    }
+  },
+};
+
+/** AI_ASSISTANT_MODEL, else the model the other AI features use. */
+export const assistantModelProvider: Provider = {
+  provide: ASSISTANT_MODEL,
+  inject: [ConfigService],
+  useFactory: (config: ConfigService): string =>
+    config.get<string>("AI_ASSISTANT_MODEL") || resolveAiEngine(config).model,
 };
