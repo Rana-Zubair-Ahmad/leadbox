@@ -22,6 +22,8 @@ export class Lead {
   @Prop({ trim: true }) lastName?: string;
   @Prop({ lowercase: true, trim: true }) email?: string;
   @Prop({ trim: true }) phone?: string;
+  /** Digits-only WhatsApp id, set when a lead is created from an inbound message. */
+  @Prop({ trim: true }) whatsappId?: string;
   @Prop({ trim: true }) company?: string;
   @Prop({ trim: true }) title?: string;
   @Prop({ ...stringEnum(LeadSource), default: LeadSource.MANUAL }) source!: LeadSource;
@@ -61,6 +63,15 @@ addTenantIndexes(LeadSchema, [
   { phone: 1 },
   { "intent.label": 1, "intent.score": -1 },
 ]);
+/** Two messages arriving at once from a new number must not create two leads. */
+LeadSchema.index(
+  { organizationId: 1, whatsappId: 1 },
+  {
+    name: "uniq_whatsapp_lead",
+    unique: true,
+    partialFilterExpression: { whatsappId: { $type: "string" }, deletedAt: null },
+  },
+);
 LeadSchema.index(
   { organizationId: 1, firstName: "text", lastName: "text", email: "text", phone: "text", company: "text" },
   { name: "lead_text_search" },

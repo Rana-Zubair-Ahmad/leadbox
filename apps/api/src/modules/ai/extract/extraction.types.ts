@@ -10,6 +10,9 @@ export interface ExtractedFields {
   timeline: string | null;
 }
 
+/** The same details as plain text, as shown on the lead. Null means the customer has not said. */
+export type KnownLeadDetails = Record<"name" | "requirement" | "location" | "timeline" | "budget", string | null>;
+
 export interface ExtractionInput {
   messages: ConversationMessage[];
   /** How the customer appears in the chat (contact name or phone number). */

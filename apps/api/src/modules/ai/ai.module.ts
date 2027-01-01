@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { BullModule } from "@nestjs/bullmq";
 import { LeadsModule } from "../leads/leads.module";
 import { TasksModule } from "../tasks/tasks.module";
-import { LEAD_SCORING_QUEUE } from "./ai.constants";
+import { LEAD_SCORING_QUEUE, REPLY_AGENT } from "./ai.constants";
 import { AiController } from "./ai.controller";
 import { AssistantController } from "./assistant/assistant.controller";
 import { AssistantService } from "./assistant/assistant.service";
@@ -12,6 +12,7 @@ import {
   assistantModelProvider,
   intentClassifierProvider,
   leadExtractorProvider,
+  replyAgentProvider,
 } from "./intent-classifier.provider";
 import { LeadExtractionController } from "./lead-extraction.controller";
 import { LeadExtractionService } from "./lead-extraction.service";
@@ -26,6 +27,7 @@ import { LeadScoringService } from "./lead-scoring.service";
   providers: [
     intentClassifierProvider,
     leadExtractorProvider,
+    replyAgentProvider,
     LeadScoringService,
     LeadScoringQueue,
     LeadScoringProcessor,
@@ -35,6 +37,6 @@ import { LeadScoringService } from "./lead-scoring.service";
     AssistantToolbox,
     AssistantService,
   ],
-  exports: [LeadScoringQueue, LeadScoringService],
+  exports: [LeadScoringQueue, LeadScoringService, LeadExtractionService, REPLY_AGENT],
 })
 export class AiModule {}

@@ -11,6 +11,7 @@ import { ConvertLeadDialog } from "@/components/leads/convert-lead-dialog";
 import { getPipelineBoard, listPipelines, moveLeadStage } from "@/lib/api/leads";
 import { useAuthStore } from "@/stores/auth-store";
 import { usePermissions } from "@/hooks/use-permissions";
+import { usePolling } from "@/hooks/use-polling";
 import { useDataChanged } from "@/hooks/use-data-changed";
 
 /** Hottest leads first (who to call next); unscored leads keep their order at the bottom. */
@@ -60,6 +61,11 @@ export function LeadsBoard() {
   useDataChanged(() => {
     void loadBoard(true);
   });
+
+  // New WhatsApp leads appear without a page reload. Not mid-drag, which would move cards under the cursor.
+  usePolling(() => {
+    if (!draggingLead) void loadBoard(true);
+  }, 15_000);
 
   const handleDrop = async (stageId: string) => {
     if (!accessToken || !draggingLead || draggingLead.stageId === stageId) {

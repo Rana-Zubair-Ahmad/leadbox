@@ -399,7 +399,10 @@ Copy `.env.example` to `.env`. The most important variables:
 | `CORS_ORIGIN` / `WEB_URL` | `http://localhost:3000` | Frontend origin |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:3001` | Where the web app calls the API |
 | `WHATSAPP_DEV_MODE` | `true` | Stub Meta API + enable the inbound simulator |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | `leadbox-dev` | Meta webhook verification |
+| `WHATSAPP_PHONE_NUMBER_ID` · `WHATSAPP_BUSINESS_ACCOUNT_ID` · `WHATSAPP_ACCESS_TOKEN` | — | WhatsApp Cloud API number (required in production) |
+| `WHATSAPP_VERIFY_TOKEN` · `WHATSAPP_APP_SECRET` | — | Webhook verification and signature check at `/webhooks/whatsapp` |
+| `WHATSAPP_API_VERSION` | `v26.0` | Graph API version |
+| `WHATSAPP_ORGANIZATION_ID` | — | Organization that owns the number, when there are several |
 | `EMAIL_PROVIDER` | `console` | `console` logs emails; `smtp` sends them |
 | `SEED_DATABASE` | `false` | Create demo data on start |
 | `AI_INTENT_PROVIDER` | `auto` | `auto` · `anthropic` · `rules` · `off` |

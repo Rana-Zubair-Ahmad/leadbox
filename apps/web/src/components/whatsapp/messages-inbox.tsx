@@ -17,6 +17,7 @@ import {
   listConversations,
   simulateInboundMessage,
 } from "@/lib/api/whatsapp";
+import { usePolling } from "@/hooks/use-polling";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +65,17 @@ export function MessagesInbox() {
     load();
   }, [load]);
 
+  // Incoming messages and automatic replies appear on their own. A missed refresh is retried by the next one.
+  usePolling(() => {
+    if (!accessToken) return;
+    listConversations(accessToken)
+      .then((threads) => {
+        setConversations(threads);
+        setSelectedLeadId((current) => current ?? threads[0]?.leadId ?? null);
+      })
+      .catch(() => undefined);
+  }, 5_000);
+
   const selectedConversation = conversations.find((c) => c.leadId === selectedLeadId);
 
   const handleSimulate = async (e: React.FormEvent) => {
@@ -86,7 +98,8 @@ export function MessagesInbox() {
   }
 
   return (
-    <div className="space-y-4">
+    // Bottom space keeps the floating "Ask AI" button off the Send button.
+    <div className="space-y-4 pb-16">
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       <CanAccess permission="integrations:read">
@@ -163,6 +176,8 @@ export function MessagesInbox() {
             leadId={selectedLeadId}
             leadName={selectedConversation?.leadName}
             phone={selectedConversation?.phone}
+            details={selectedConversation?.details}
+            windowExpiresAt={selectedConversation?.windowExpiresAt}
             connected={status?.connected === true && status.isActive}
             onMessageSent={load}
           />

@@ -3,18 +3,20 @@ import { ValidationPipe } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { Logger } from "nestjs-pino";
 import cookieParser from "cookie-parser";
+import { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { configureHttp } from "./config/http.config";
 
 /**
  * Bootstrap the NestJS application.
  * Configures global validation, API prefix, Swagger docs, and structured logging.
  */
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true, rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true, rawBody: true });
 
   app.useLogger(app.get(Logger));
   app.use(cookieParser());
-  app.setGlobalPrefix("api/v1");
+  configureHttp(app);
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? "http://localhost:3000",
     credentials: true,

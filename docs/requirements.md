@@ -109,7 +109,7 @@ companies (tenants) on one platform.
 | ID | Requirement | Pri | Status | Notes |
 |----|-------------|-----|--------|-------|
 | WA-1 | Connect a WhatsApp Business (Meta Cloud API) number per company | P0 | 🟡 | Built; **never tested with a real Meta account** |
-| WA-2 | Receive messages via webhook (with signature check) | P0 | ✅ | Tested via simulator; real webhook untested |
+| WA-2 | Receive messages via webhook (with signature check) | P0 | ✅ | `/webhooks/whatsapp`, queued; tested with signed local calls, not yet with Meta |
 | WA-3 | Inbox: conversations with unread counts | P0 | ✅ | |
 | WA-4 | Reply from the dashboard | P0 | ✅ | Dev stub; real sending untested |
 | WA-5 | Send approved message templates with variables | P1 | ✅ | Templates + render endpoint exist |

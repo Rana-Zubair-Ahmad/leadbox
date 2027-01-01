@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { WhatsAppMessageSummary } from "@leadbox/shared";
+import type { SendWhatsAppMessagePayload, WhatsAppMessageSummary } from "@leadbox/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TemplateSender } from "@/components/whatsapp/template-sender";
+import { usePolling } from "@/hooks/use-polling";
 import { listMessages, sendWhatsAppMessage } from "@/lib/api/whatsapp";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,10 @@ interface ChatPanelProps {
   leadId: string | null;
   leadName?: string;
   phone?: string;
+  /** What the AI read from the chat (requirement, location…). */
+  details?: Array<{ label: string; value: string }>;
+  /** Free-form messages are allowed until this time. */
+  windowExpiresAt?: string;
   connected: boolean;
   onMessageSent: () => void;
 }
@@ -21,6 +27,8 @@ export function ChatPanel({
   leadId,
   leadName,
   phone,
+  details,
+  windowExpiresAt,
   connected,
   onMessageSent,
 }: ChatPanelProps) {
@@ -58,29 +66,45 @@ export function ChatPanel({
     };
   }, [accessToken, leadId]);
 
+  const currentLead = useRef(leadId);
+  currentLead.current = leadId;
+  usePolling(() => {
+    if (!accessToken || !leadId || sending) return;
+    listMessages(accessToken, leadId)
+      .then((data) => {
+        // Ignore an answer for a chat the user has already left.
+        if (currentLead.current === leadId) setMessages(data);
+      })
+      .catch(() => undefined);
+  }, 5_000);
+
+  // Only when a message is added, so a refresh does not pull the user down while reading back.
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [leadId, messages.length]);
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!accessToken || !leadId || !draft.trim() || sending) return;
+  const windowOpen = Boolean(windowExpiresAt && new Date(windowExpiresAt).getTime() > Date.now());
 
+  const send = async (payload: Omit<SendWhatsAppMessagePayload, "leadId">): Promise<boolean> => {
+    if (!accessToken || !leadId || sending) return false;
     setSending(true);
     setError(null);
     try {
-      const message = await sendWhatsAppMessage(accessToken, {
-        leadId,
-        body: draft.trim(),
-      });
+      const message = await sendWhatsAppMessage(accessToken, { leadId, ...payload });
       setMessages((prev) => [...prev, message]);
-      setDraft("");
       onMessageSent();
+      return message.status !== "failed";
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send message");
+      return false;
     } finally {
       setSending(false);
     }
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (draft.trim() && (await send({ body: draft.trim() }))) setDraft("");
   };
 
   if (!leadId) {
@@ -96,6 +120,16 @@ export function ChatPanel({
       <div className="border-b border-border px-4 py-3">
         <h3 className="font-semibold">{leadName}</h3>
         {phone && <p className="text-xs text-muted-foreground">{phone}</p>}
+        {details && details.length > 0 && (
+          <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            {details.map((detail) => (
+              <div key={detail.label} className="flex gap-1">
+                <dt className="text-muted-foreground">{detail.label}:</dt>
+                <dd>{detail.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -122,13 +156,24 @@ export function ChatPanel({
                 hour: "2-digit",
                 minute: "2-digit",
               })}
+              {message.automatic && " · AI"}
+              {message.direction === "outbound" && ` · ${message.status}`}
             </p>
+            {message.status === "failed" && (
+              <p className="mt-1 text-xs">
+                Not delivered{message.errorCode ? ` (${message.errorCode})` : ""}
+                {message.errorMessage ? `: ${message.errorMessage}` : ""}
+              </p>
+            )}
           </div>
         ))}
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={handleSend} className="flex gap-2 border-t border-border p-4">
+      {connected && !windowOpen ? (
+        <TemplateSender key={leadId} sending={sending} onSend={send} />
+      ) : (
+        <form onSubmit={handleSend} className="flex gap-2 border-t border-border p-4">
         <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -140,6 +185,7 @@ export function ChatPanel({
           {sending ? "Sending…" : "Send"}
         </Button>
       </form>
+      )}
     </div>
   );
 }

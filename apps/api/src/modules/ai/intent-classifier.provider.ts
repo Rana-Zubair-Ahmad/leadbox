@@ -7,12 +7,16 @@ import {
   INTENT_CLASSIFIER,
   IntentProviderSetting,
   LEAD_EXTRACTOR,
+  REPLY_AGENT,
 } from "./ai.constants";
 import { ClaudeLeadExtractor } from "./extract/claude-lead.extractor";
 import { LeadExtractor } from "./extract/extraction.types";
 import { RulesLeadExtractor } from "./extract/rules-lead.extractor";
 import { ClaudeIntentClassifier, DEFAULT_INTENT_MODEL } from "./intent/claude-intent.classifier";
 import { IntentClassifier } from "./intent/intent.types";
+import { ClaudeReplyAgent } from "./reply/claude-reply.agent";
+import { ReplyAgent } from "./reply/reply.types";
+import { RulesReplyAgent } from "./reply/rules-reply.agent";
 import { RulesIntentClassifier } from "./intent/rules-intent.classifier";
 
 const logger = new Logger("AiProvider");
@@ -54,6 +58,17 @@ export const leadExtractorProvider: Provider = {
     const { engine, model } = resolveAiEngine(config);
     if (engine === "off") return null;
     return engine === "anthropic" ? new ClaudeLeadExtractor({ model }) : new RulesLeadExtractor();
+  },
+};
+
+/** Picks who writes automatic WhatsApp replies the same way. Null means no automatic replies. */
+export const replyAgentProvider: Provider = {
+  provide: REPLY_AGENT,
+  inject: [ConfigService],
+  useFactory: (config: ConfigService): ReplyAgent | null => {
+    const { engine, model } = resolveAiEngine(config);
+    if (engine === "off") return null;
+    return engine === "anthropic" ? new ClaudeReplyAgent({ model }) : new RulesReplyAgent();
   },
 };
 

@@ -26,6 +26,8 @@ import { JobsModule } from "./modules/jobs/jobs.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
 import { WhatsAppModule } from "./modules/whatsapp/whatsapp.module";
 import { AiModule } from "./modules/ai/ai.module";
+import { validateEnv } from "./config/env.validation";
+import { redactRequestLog } from "./config/http.config";
 import jwtConfig from "./config/jwt.config";
 
 /** Monorepo root — .env lives next to package.json; API cwd is always apps/api. */
@@ -44,10 +46,13 @@ const monorepoRoot = resolve(process.cwd(), "../..");
         resolve(monorepoRoot, ".env"),
       ],
       load: [jwtConfig],
+      validate: validateEnv,
     }),
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.LOG_LEVEL ?? "info",
+        redact: ["req.headers.authorization", "req.headers.cookie"],
+        serializers: { req: redactRequestLog },
         transport:
           process.env.NODE_ENV !== "production"
             ? { target: "pino-pretty", options: { colorize: true } }

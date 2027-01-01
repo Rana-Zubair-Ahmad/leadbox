@@ -18,10 +18,19 @@ export class WhatsAppMessage {
   @Prop({ required: true }) from!: string;
   @Prop({ required: true }) to!: string;
   @Prop({ required: true }) body!: string;
+  /** Meta message type: text, image, audio, location, template… */
+  @Prop({ default: "text" }) type!: string;
   @Prop() mediaUrl?: string;
   @Prop() mediaMimeType?: string;
   @Prop({ sparse: true }) externalId?: string;
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "Template" }) templateId?: string;
+  /** AI replies only: externalId of the customer message this answers. Unique, so each message gets one reply. */
+  @Prop() inReplyTo?: string;
+  /** AI replies only: set just before calling Meta. Once set, the message is never sent a second time. */
+  @Prop() sendAttemptedAt?: Date;
+  /** Meta's error code and message when sending failed. */
+  @Prop() errorCode?: number;
+  @Prop() errorMessage?: string;
   @Prop() sentAt?: Date;
   @Prop() deliveredAt?: Date;
   @Prop() readAt?: Date;
@@ -34,4 +43,26 @@ addTenantIndexes(WhatsAppMessageSchema, [
   { externalId: 1 },
   { direction: 1, createdAt: -1 },
 ]);
-WhatsAppMessageSchema.index({ organizationId: 1, externalId: 1 }, { unique: true, sparse: true });
+/**
+ * Deduplication. The key order differs from the plain tenant index above on purpose:
+ * MongoDB refuses two indexes with the same keys but different options, which is how an
+ * earlier unique index here silently never got created. Partial, so messages without an
+ * id (failed sends) do not clash with each other.
+ */
+WhatsAppMessageSchema.index(
+  { externalId: 1, organizationId: 1 },
+  {
+    name: "uniq_external_message",
+    unique: true,
+    partialFilterExpression: { externalId: { $type: "string" } },
+  },
+);
+/** One automatic reply per customer message, even if a job runs twice. */
+WhatsAppMessageSchema.index(
+  { inReplyTo: 1, organizationId: 1 },
+  {
+    name: "uniq_reply_per_message",
+    unique: true,
+    partialFilterExpression: { inReplyTo: { $type: "string" } },
+  },
+);

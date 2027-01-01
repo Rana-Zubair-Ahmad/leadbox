@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from "@nestjs/common";
@@ -25,7 +26,7 @@ import { LeadsService } from "../leads/leads.service";
 import { LeadActivityService } from "../leads/services/lead-activity.service";
 import { normalizePhone } from "../whatsapp/utils/phone.util";
 import { LEAD_EXTRACTOR } from "./ai.constants";
-import { ExtractedFields, LeadExtractor } from "./extract/extraction.types";
+import { ExtractedFields, KnownLeadDetails, LeadExtractor } from "./extract/extraction.types";
 import { ConversationMessage, IntentClassificationError, IntentPrediction } from "./intent/intent.types";
 import { RULES_VERSION } from "./intent/rules-intent.classifier";
 
@@ -173,6 +174,54 @@ export class LeadExtractionService {
     };
   }
 
+  /**
+   * Reads the customer's details from a live WhatsApp conversation and saves what is new on the
+   * lead. Details the chat does not mention stay as they were; nothing is made up. Interest is
+   * left to LeadScoringService, which scores every conversation anyway.
+   */
+  async updateLeadFromConversation(
+    organizationId: string,
+    leadId: string,
+    messages: ConversationMessage[],
+  ): Promise<KnownLeadDetails> {
+    const lead = await this.leadModel.findOne({ _id: leadId, organizationId }).lean<LeadDocument>();
+    if (!lead) throw new NotFoundException("Lead not found");
+    const field = (key: string) => lead.customFields?.find((f) => f.key === key)?.value?.toString() || null;
+    const placeholderName = /^WhatsApp \d{4}$/.test(lead.firstName);
+    const known: KnownLeadDetails = {
+      name: placeholderName ? null : [lead.firstName, lead.lastName].filter(Boolean).join(" "),
+      requirement: field(FIELD_KEYS.requirement),
+      location: field(FIELD_KEYS.location),
+      timeline: field(FIELD_KEYS.timeline),
+      budget: field(FIELD_KEYS.budget),
+    };
+    if (!this.extractor) return known;
+
+    const run = await this.extractor.extract({ messages, customerLabel: known.name ?? "Customer" });
+    const { fields } = run;
+    const next: KnownLeadDetails = {
+      name: known.name ?? (fields.name === "Customer" ? null : fields.name),
+      requirement: fields.requirement ?? known.requirement,
+      location: fields.location ?? known.location,
+      timeline: fields.timeline ?? known.timeline,
+      budget: fields.budget?.text || known.budget,
+    };
+
+    const value = fields.budget?.max ?? fields.budget?.min ?? undefined;
+    await this.leadModel.updateOne(
+      { _id: leadId, organizationId },
+      {
+        customFields: this.mergeFields(lead.customFields ?? [], next),
+        ...(placeholderName && next.name ? this.splitName(next.name) : {}),
+        ...(lead.value === undefined && value !== undefined
+          ? { value, ...(fields.budget?.currency ? { currency: fields.budget.currency } : {}) }
+          : {}),
+      },
+    );
+    this.logger.log(`Read details for lead ${leadId} via ${run.model} in ${run.usage.latencyMs}ms`);
+    return next;
+  }
+
   private toData(
     fields: ExtractedFields,
     prediction: IntentPrediction,
@@ -222,7 +271,7 @@ export class LeadExtractionService {
     if (existing) {
       existing.intent = intent;
       existing.score = intent.score;
-      existing.customFields = this.mergeFields(existing.customFields ?? [], data);
+      existing.customFields = this.mergeFields(existing.customFields ?? [], toDetails(data));
       if (existing.value === undefined && value !== undefined) {
         existing.value = value;
         if (data.budget?.currency) existing.currency = data.budget.currency;
@@ -252,7 +301,7 @@ export class LeadExtractionService {
       ...(data.budget?.currency ? { currency: data.budget.currency } : {}),
       score: intent.score,
       intent,
-      customFields: this.mergeFields([], data),
+      customFields: this.mergeFields([], toDetails(data)),
     });
     return { lead, created: true };
   }
@@ -262,7 +311,7 @@ export class LeadExtractionService {
     return { firstName, lastName: rest.length ? rest.join(" ") : undefined };
   }
 
-  private mergeFields(current: CustomField[], data: ExtractedLeadData): CustomField[] {
+  private mergeFields(current: CustomField[], data: Omit<KnownLeadDetails, "name">): CustomField[] {
     const owned = new Set(Object.values(FIELD_KEYS));
     const kept = current.filter((f) => !owned.has(f.key));
     const add = (key: string, label: string, value: string | null) =>
@@ -272,7 +321,12 @@ export class LeadExtractionService {
       ...add(FIELD_KEYS.requirement, "Requirement", data.requirement),
       ...add(FIELD_KEYS.location, "Location", data.location),
       ...add(FIELD_KEYS.timeline, "Timeline", data.timeline),
-      ...add(FIELD_KEYS.budget, "Budget", data.budget?.text || null),
+      ...add(FIELD_KEYS.budget, "Budget", data.budget),
     ];
   }
+}
+
+function toDetails(data: ExtractedLeadData): KnownLeadDetails {
+  const { name, requirement, location, timeline, budget } = data;
+  return { name, requirement, location, timeline, budget: budget?.text || null };
 }

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  UnprocessableEntityException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
@@ -9,6 +10,7 @@ import {
   ActivityType,
   MessageDirection,
   MessageStatus,
+  TemplateType,
   WhatsAppConversationSummary,
   WhatsAppMessageSummary,
 } from "@leadbox/shared";
@@ -18,8 +20,12 @@ import { TenantScopedRepository } from "../../common/tenant/tenant-scoped.reposi
 import { IntegrationsService } from "../integrations/integrations.service";
 import { LeadActivityService } from "../leads/services/lead-activity.service";
 import { SendWhatsAppMessageDto } from "./dto/whatsapp.dto";
-import { WhatsAppApiClient } from "./services/whatsapp-api.client";
+import { TemplatesService } from "../templates/templates.service";
+import { SendMessageResult, WhatsAppApiClient } from "./services/whatsapp-api.client";
+import { randomUUID } from "node:crypto";
 import { WhatsAppInboundService } from "./services/whatsapp-inbound.service";
+import { WhatsAppReplyQueue } from "./services/whatsapp-reply.queue";
+import { isWindowOpen, windowExpiresAt } from "./utils/service-window";
 import { normalizePhone } from "./utils/phone.util";
 
 @Injectable()
@@ -31,6 +37,8 @@ export class WhatsAppService {
     private readonly inboundService: WhatsAppInboundService,
     private readonly apiClient: WhatsAppApiClient,
     private readonly leadActivity: LeadActivityService,
+    private readonly templates: TemplatesService,
+    private readonly replies: WhatsAppReplyQueue,
   ) {}
 
   async listConversations(organizationId: string): Promise<WhatsAppConversationSummary[]> {
@@ -40,6 +48,7 @@ export class WhatsAppService {
       lastMessageAt: Date;
       lastDirection: MessageDirection;
       unreadCount: number;
+      lastInboundAt: Date | null;
     }>([
       { $match: { organizationId: new Types.ObjectId(organizationId), leadId: { $exists: true } } },
       { $sort: { createdAt: -1 } },
@@ -49,6 +58,15 @@ export class WhatsAppService {
           lastMessage: { $first: "$body" },
           lastMessageAt: { $first: "$createdAt" },
           lastDirection: { $first: "$direction" },
+          lastInboundAt: {
+            $max: {
+              $cond: [
+                { $eq: ["$direction", MessageDirection.INBOUND] },
+                { $ifNull: ["$sentAt", "$createdAt"] },
+                null,
+              ],
+            },
+          },
           unreadCount: {
             $sum: {
               $cond: [
@@ -91,6 +109,10 @@ export class WhatsAppService {
         lastMessageAt: row.lastMessageAt.toISOString(),
         lastDirection: row.lastDirection,
         unreadCount: row.unreadCount,
+        windowExpiresAt: windowExpiresAt(row.lastInboundAt)?.toISOString(),
+        details: (lead.customFields ?? [])
+          .filter((f) => f.key.startsWith("ai_") && f.value)
+          .map((f) => ({ label: f.label, value: String(f.value) })),
       });
     }
 
@@ -142,12 +164,42 @@ export class WhatsAppService {
     const fromNumber = settings.phoneNumber ?? "";
     const toNumber = normalizePhone(lead.phone);
 
-    const result = await this.apiClient.sendTextMessage({
+    const target = {
       accessToken: integration.credentials.accessToken,
       phoneNumberId: integration.credentials.phoneNumberId,
       to: toNumber,
-      body: dto.body.trim(),
-    });
+    };
+
+    let body: string;
+    let result: SendMessageResult;
+    if (dto.templateId) {
+      const template = await this.templates.getById(organizationId, dto.templateId);
+      if (template.type !== TemplateType.WHATSAPP || !template.isApproved) {
+        throw new BadRequestException("Choose an approved WhatsApp template");
+      }
+      const variables = dto.variables ?? {};
+      const parameters = template.variables.map((name) => ({ name, value: String(variables[name] ?? "").trim() }));
+      const missing = parameters.filter((p) => !p.value).map((p) => p.name);
+      if (missing.length) throw new BadRequestException(`Fill in the template variables: ${missing.join(", ")}`);
+      // Positional variables must go out in numeric order, whatever order the text uses them in.
+      parameters.sort((a, b) => (Number(a.name) || 0) - (Number(b.name) || 0));
+      body = this.templates.render(template.body, variables);
+      result = await this.apiClient.sendTemplateMessage({
+        ...target,
+        name: template.name,
+        language: template.language,
+        parameters,
+      });
+    } else {
+      body = (dto.body ?? "").trim();
+      if (!body) throw new BadRequestException("Message is empty");
+      if (!isWindowOpen(await this.lastInboundAt(organizationId, dto.leadId))) {
+        throw new UnprocessableEntityException(
+          "More than 24 hours have passed since the customer's last message. Send an approved template instead.",
+        );
+      }
+      result = await this.apiClient.sendTextMessage({ ...target, body });
+    }
 
     const now = new Date();
     const message = await this.messageModel.create({
@@ -157,10 +209,17 @@ export class WhatsAppService {
       status: result.status,
       from: fromNumber,
       to: toNumber,
-      body: dto.body.trim(),
+      body,
+      type: dto.templateId ? "template" : "text",
+      templateId: dto.templateId,
       externalId: result.externalId,
+      errorCode: result.errorCode,
+      errorMessage: result.errorMessage,
       sentAt: result.status === MessageStatus.SENT ? now : undefined,
     });
+
+    // A failed send stays visible in the chat but is not a contact.
+    if (result.status !== MessageStatus.SENT) return this.toMessageSummary(message);
 
     await this.leadModel.updateOne(
       { _id: lead._id, organizationId },
@@ -174,7 +233,7 @@ export class WhatsAppService {
       leadId: lead._id.toString(),
       metadata: {
         messageId: message._id.toString(),
-        preview: dto.body.trim().slice(0, 120),
+        preview: body.slice(0, 120),
       },
     });
 
@@ -197,10 +256,20 @@ export class WhatsAppService {
       to,
       body,
       contactName,
-      externalId: `dev-inbound-${Date.now()}`,
+      externalId: `dev-inbound-${randomUUID()}`,
     });
+    await this.replies.enqueue(organizationId, message);
 
     return this.toMessageSummary(message);
+  }
+
+  /** When the customer last wrote. Only inbound messages open the 24-hour window. */
+  private async lastInboundAt(organizationId: string, leadId: string): Promise<Date | null> {
+    const last = await this.messageModel
+      .findOne({ organizationId, leadId, direction: MessageDirection.INBOUND })
+      .sort({ createdAt: -1 })
+      .lean<WhatsAppMessageDocument & { createdAt?: Date }>();
+    return last?.sentAt ?? last?.createdAt ?? null;
   }
 
   private toMessageSummary(message: WhatsAppMessageDocument): WhatsAppMessageSummary {
@@ -212,6 +281,10 @@ export class WhatsAppService {
       from: message.from,
       to: message.to,
       body: message.body,
+      type: message.type,
+      automatic: message.inReplyTo ? true : undefined,
+      errorCode: message.errorCode,
+      errorMessage: message.errorMessage,
       mediaUrl: message.mediaUrl,
       sentAt: message.sentAt?.toISOString(),
       deliveredAt: message.deliveredAt?.toISOString(),

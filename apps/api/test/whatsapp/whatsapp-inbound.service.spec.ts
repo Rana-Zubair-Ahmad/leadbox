@@ -3,7 +3,6 @@ import { LeadActivityService } from "../../src/modules/leads/services/lead-activ
 import { LeadScoringQueue } from "../../src/modules/ai/lead-scoring.queue";
 import {
   ActivityType,
-  IntegrationProvider,
   LeadSource,
   MessageDirection,
   MessageStatus,
@@ -14,7 +13,7 @@ const ORG_ID = "507f1f77bcf86cd799439011";
 describe("WhatsAppInboundService", () => {
   const integrationModel = { findOne: jest.fn(), updateOne: jest.fn() };
   const leadModel = { findOne: jest.fn(), create: jest.fn(), updateOne: jest.fn() };
-  const messageModel = { findOne: jest.fn(), create: jest.fn() };
+  const messageModel = { findOne: jest.fn(), create: jest.fn(), updateOne: jest.fn(), exists: jest.fn() };
   const settingsModel = { findOne: jest.fn() };
   const leadActivity = { record: jest.fn() } as unknown as LeadActivityService;
   const leadScoring = { enqueue: jest.fn() } as unknown as LeadScoringQueue;
@@ -29,22 +28,6 @@ describe("WhatsAppInboundService", () => {
   );
 
   beforeEach(() => jest.clearAllMocks());
-
-  it("finds organization by phone number id", async () => {
-    integrationModel.findOne.mockReturnValue({
-      select: jest.fn().mockReturnValue({
-        lean: jest.fn().mockResolvedValue({ organizationId: ORG_ID }),
-      }),
-    });
-
-    const orgId = await service.findOrganizationByPhoneNumberId("phone-123");
-    expect(orgId).toBe(ORG_ID);
-    expect(integrationModel.findOne).toHaveBeenCalledWith({
-      provider: IntegrationProvider.WHATSAPP,
-      isActive: true,
-      "credentials.phoneNumberId": "phone-123",
-    });
-  });
 
   it("creates a lead and stores inbound message for new contact", async () => {
     messageModel.findOne.mockResolvedValue(null);
@@ -114,5 +97,56 @@ describe("WhatsAppInboundService", () => {
     expect(result).toBe(existing);
     expect(leadModel.create).not.toHaveBeenCalled();
     expect(leadScoring.enqueue).not.toHaveBeenCalled();
+  });
+
+  const input = {
+    organizationId: ORG_ID,
+    from: "+923001234567",
+    to: "+923009876543",
+    body: "Hello",
+    externalId: "wamid-race",
+  };
+  const duplicateKey = Object.assign(new Error("E11000"), { code: 11000 });
+  const lean = (value: unknown) => ({ lean: jest.fn().mockResolvedValue(value) });
+
+  it("returns the saved message when another worker stores the same one first", async () => {
+    const winner = { _id: "msg-winner" };
+    messageModel.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
+    leadModel.findOne.mockReturnValue(lean({ _id: "lead-1" }));
+    messageModel.create.mockRejectedValue(duplicateKey);
+
+    expect(await service.processInbound(input)).toBe(winner);
+    expect(leadActivity.record).not.toHaveBeenCalled();
+  });
+
+  it("uses the lead another worker created for the same new number", async () => {
+    messageModel.findOne.mockResolvedValue(null);
+    leadModel.findOne.mockReturnValueOnce(lean(null)).mockReturnValueOnce(lean({ _id: "lead-winner" }));
+    settingsModel.findOne.mockReturnValue(lean(null));
+    leadModel.create.mockRejectedValue(duplicateKey);
+    messageModel.create.mockResolvedValue({ _id: "msg-2" });
+
+    await service.processInbound(input);
+    expect(leadModel.create).toHaveBeenCalledWith(expect.objectContaining({ whatsappId: "923001234567" }));
+    expect(messageModel.create).toHaveBeenCalledWith(expect.objectContaining({ leadId: "lead-winner" }));
+  });
+
+  it("does not create a second lead for a known number", async () => {
+    messageModel.findOne.mockResolvedValue(null);
+    leadModel.findOne.mockReturnValue(lean({ _id: "lead-known" }));
+    messageModel.create.mockResolvedValue({ _id: "msg-3" });
+
+    await service.processInbound(input);
+    expect(leadModel.create).not.toHaveBeenCalled();
+  });
+
+  it("never lets a late delivered update replace read", async () => {
+    messageModel.updateOne.mockResolvedValue({ matchedCount: 0 });
+    messageModel.exists.mockResolvedValue({ _id: "msg" });
+
+    expect(await service.updateMessageStatus(ORG_ID, "wamid-out", MessageStatus.DELIVERED)).toBe(true);
+    const [filter] = messageModel.updateOne.mock.calls[0];
+    expect(filter.status.$in).not.toContain(MessageStatus.READ);
+    expect(filter.direction).toBe(MessageDirection.OUTBOUND);
   });
 });
